@@ -996,7 +996,7 @@ function eclipse_render_customizer()
         return $html . '</select>';
     };
     $menuChoices = eclipse_menu_slot_choices();
-    $html = '<section class="eclipse-customizer" id="eclipse-theme-studio" tabindex="-1"><header><div><span class="eclipse-eyebrow">Eclipse ' . htmlspecialchars(eclipse_theme_version(), ENT_QUOTES, 'UTF-8') . '</span><h2>Theme studio</h2><p>Changes are stored as protected JSON outside Geeklog\'s cache directory.</p></div><div class="eclipse-studio-header-actions"><span class="eclipse-preview-mark" aria-hidden="true">&#9680;</span><a href="#eclipse-dashboard-start">Back to dashboard</a></div></header>' . $message;
+    $html = '<section class="eclipse-customizer" id="eclipse-theme-studio" tabindex="-1"><header><div><span class="eclipse-eyebrow">Eclipse ' . htmlspecialchars(eclipse_theme_version(), ENT_QUOTES, 'UTF-8') . ' · ' . $h(eclipse_lang('build_label')) . ' ' . $h(eclipse_theme_build_label()) . '</span><h2>Theme studio</h2><p>Changes are stored as protected JSON outside Geeklog\'s cache directory.</p></div><div class="eclipse-studio-header-actions"><span class="eclipse-preview-mark" aria-hidden="true">&#9680;</span><a href="#eclipse-dashboard-start">Back to dashboard</a></div></header>' . $message;
     $html .= '<nav class="eclipse-studio-tabs" role="tablist" aria-label="Theme Studio sections"><button type="button" role="tab" id="eclipse-tab-design" aria-controls="eclipse-panel-design" aria-selected="' . ($customCssActive ? 'false' : 'true') . '"' . ($customCssActive ? ' tabindex="-1"' : '') . '>Design</button><button type="button" role="tab" id="eclipse-tab-css" aria-controls="eclipse-panel-css" aria-selected="' . ($customCssActive ? 'true' : 'false') . '"' . ($customCssActive ? '' : ' tabindex="-1"') . '>CSS</button><button type="button" role="tab" id="eclipse-tab-updates" aria-controls="eclipse-panel-updates" aria-selected="false" tabindex="-1">Updates</button><button type="button" role="tab" id="eclipse-tab-documentation" aria-controls="eclipse-panel-documentation" aria-selected="false" tabindex="-1">Documentation</button></nav>';
     $html .= '<form method="post" enctype="multipart/form-data" class="eclipse-settings-form" data-eclipse-version="' . $h(eclipse_theme_version()) . '"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><input type="hidden" id="eclipse-portable-palettes" name="eclipse_portable_palettes" value=""><div id="eclipse-panel-design" class="eclipse-studio-panel" role="tabpanel" aria-labelledby="eclipse-tab-design"' . ($customCssActive ? ' hidden' : '') . '>';
     $html .= '<fieldset data-studio-section="palette"><legend>Palette</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="palette">Reset palette</button></div><div class="eclipse-palette-tools"><label><span>Preset palette</span><select id="eclipse-palette-preset"><option value="custom">Custom colors</option><option value="default">Eclipse default</option><option value="vivid-red">Vivid red</option><option value="ocean">Ocean blue</option><option value="forest">Forest green</option><option value="sunset">Warm sunset</option><option value="graphite">Graphite</option>';
@@ -1069,6 +1069,25 @@ function eclipse_theme_version()
     $ini = @parse_ini_file(__DIR__ . '/theme.ini', true);
     $version = isset($ini['theme']['version']) ? $ini['theme']['version'] : 'unknown';
     return $version;
+}
+
+// Build metadata is generated inside the installable archive, before its manifest.
+function eclipse_theme_build_label()
+{
+    $path = __DIR__ . '/BUILD.json';
+    $raw = is_readable($path) ? @file_get_contents($path, false, null, 0, 4096) : false;
+    $info = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($info) || !isset($info['built_at'])
+        || !is_string($info['built_at'])
+        || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/D', $info['built_at'])) {
+        return eclipse_lang('build_unknown');
+    }
+    $label = $info['built_at'];
+    if (isset($info['commit']) && is_string($info['commit'])
+        && preg_match('/^[0-9a-f]{40}$/D', $info['commit'])) {
+        $label .= ' · ' . substr($info['commit'], 0, 12);
+    }
+    return $label;
 }
 
 function eclipse_install_uploaded_update($upload)
