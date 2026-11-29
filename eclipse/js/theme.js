@@ -718,12 +718,26 @@
                 editor.setAttribute('data-eclipse-heading', labels.articleContent);
                 if (advancedBasic && !form.classList.contains('eclipse-native-story-editor')) form.insertBefore(editor, advancedBasic);
             });
+            // One native post-mode selector, shared by both writing canvases.
+            // Keep its ID and onchange handler so Geeklog can switch editors.
+            var modeList = null;
+            var postMode = advancedBasic && advancedBasic.querySelector('select[name="postmode"]');
+            var modeDefinition = postMode && postMode.closest('dd');
+            var modeTerm = modeDefinition && modeDefinition.previousElementSibling;
+            if (modeTerm && modeTerm.tagName === 'DT' && editorCanvases.length) {
+                modeList = document.createElement('dl');
+                modeList.className = 'form_block eclipse-editor-postmode';
+                modeList.appendChild(modeTerm);
+                modeList.appendChild(modeDefinition);
+                form.insertBefore(modeList, advancedBasic);
+            }
             function syncAdvancedOverview() {
                 var editorActive = editorCanvases.some(function (editor) {
                     return !editor.hidden && window.getComputedStyle(editor).display !== 'none';
                 });
                 form.classList.toggle('eclipse-editor-context-hidden', !editorActive);
                 if (advancedBasic) advancedBasic.hidden = !editorActive;
+                if (modeList) modeList.hidden = !editorActive;
             }
             editorCanvases.forEach(function (editor) {
                 new MutationObserver(syncAdvancedOverview).observe(editor, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
@@ -776,7 +790,7 @@
         var content = makePanel('eclipse-panel-content', labels.articleContent);
         var seo = makePanel('eclipse-panel-seo', labels.seo);
         var publish = makePanel('eclipse-panel-publish', labels.publish);
-        ['[name="title"]', '[name="postmode"]', '[name="introtext"]', '[name="bodytext"]'].forEach(function (selector) {
+        ['[name="title"]', '[name="introtext"]', '[name="bodytext"]', '[name="postmode"]'].forEach(function (selector) {
             moveField(selector, content.list);
         });
         ['[name="sid"]', '[name="page_title"]', '[name="meta_description"]', '[name="meta_keywords"]'].forEach(function (selector) {
