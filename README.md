@@ -25,7 +25,7 @@ Eclipse is a modern, responsive and customizable theme for Geeklog CMS. It focus
 - The `denim` theme must remain installed because Eclipse inherits compatibility templates from it.
 - PHP 5.6 is the supported parsing baseline; a currently maintained PHP version is strongly recommended.
 - Permission to create the protected sibling `{path_data}-eclipse/`; writable temporary storage is also required for ZIP updates.
-- PHP `ZipArchive` only when using Theme Studio's local update installer.
+- PHP `ZipArchive` and write access for PHP to the parent `layout/` directory only when using Theme Studio's local update installer. If hosting policy does not permit this, install the ZIP manually; do not grant world-writable or recursive permissions.
 
 See [COMPATIBILITY.md](eclipse/COMPATIBILITY.md) for the detailed compatibility status.
 
