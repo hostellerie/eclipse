@@ -164,3 +164,20 @@ body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simp
 body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simple-story-editor .eclipse-editor-access{
     display:none!important;
 }
+
+/* Keep the native post-mode selector directly after the writing areas. */
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode{
+    order:-1;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.5rem 1rem;
+    margin:0 0 1.25rem!important;
+    padding:.8rem 1rem!important;
+    background:var(--eclipse-surface);
+    border:1px solid var(--eclipse-border);
+    border-radius:var(--eclipse-radius);
+}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode[hidden]{display:none!important}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode>dt{padding:0!important;align-self:center}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode select{max-width:100%}
