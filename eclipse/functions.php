@@ -195,6 +195,11 @@ function eclipse_asset_cache_version($type)
 
     $stamp = 0;
     $files = glob(__DIR__ . '/' . $type . '/*.' . $type);
+    // Include the administration stylesheet in the CSS cache key.
+    if ($type === 'css' && is_array($files)) {
+        $adminFiles = glob(__DIR__ . '/css/admin/*.css');
+        if (is_array($adminFiles)) $files = array_merge($files, $adminFiles);
+    }
     if (is_array($files)) {
         foreach ($files as $file) {
             $mtime = @filemtime($file);
