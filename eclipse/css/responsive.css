@@ -108,9 +108,15 @@
         --eclipse-three-column-max: calc(var(--eclipse-max) + 20rem);
     }
 
-    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#wrapper, #header-content, #footer-content, .navigation_content) {
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#wrapper, #header-content, #footer-content) {
         width: min(calc(100% - 2rem), var(--eclipse-three-column-max));
         max-width: var(--eclipse-three-column-max);
+    }
+
+    /* Let each navigation style retain its own inner width and alignment.
+     * Detached menus use the same outer width as the three-column wrapper. */
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#navigation, .eclipse-menu-secondary-region) {
+        --eclipse-max: var(--eclipse-three-column-max);
     }
 }
 
