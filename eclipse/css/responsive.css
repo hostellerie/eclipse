@@ -106,10 +106,11 @@
 @media (min-width:64rem) {
     body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) {
         --eclipse-three-column-max: calc(var(--eclipse-max) + 20rem);
+        --eclipse-three-column-gutter: clamp(2rem, 6vw, 6rem);
     }
 
     body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#wrapper, #header-content, #footer-content) {
-        width: min(calc(100% - 2rem), var(--eclipse-three-column-max));
+        width: min(calc(100% - var(--eclipse-three-column-gutter)), var(--eclipse-three-column-max));
         max-width: var(--eclipse-three-column-max);
     }
 
@@ -117,6 +118,19 @@
      * Detached menus use the same outer width as the three-column wrapper. */
     body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#navigation, .eclipse-menu-secondary-region) {
         --eclipse-max: var(--eclipse-three-column-max);
+    }
+
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page).menu-style-floating #navigation,
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page).menu-style-contrast #navigation.eclipse-plugin-menu,
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page):not(.menu-style-floating):not(.menu-style-capsule):not(.menu-style-contrast) #navigation .navigation_content,
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) .eclipse-menu-secondary-region .navigation_content {
+        width: min(calc(100% - var(--eclipse-three-column-gutter)), var(--eclipse-three-column-max));
+        max-width: var(--eclipse-three-column-max);
+    }
+
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page).header-density-standard #header-content {
+        min-height: 10rem;
+        padding-block: clamp(2rem, 5vw, 4.5rem);
     }
 }
 
