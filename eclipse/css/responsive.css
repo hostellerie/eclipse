@@ -100,6 +100,20 @@
     }
 }
 
+/* Give public pages with two visible sidebars an extra width allowance.
+ * Keep the configured width for single-column and one-sidebar layouts,
+ * and leave the mobile layout and administration workspace unchanged. */
+@media (min-width:64rem) {
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) {
+        --eclipse-three-column-max: calc(var(--eclipse-max) + 20rem);
+    }
+
+    body.theme-eclipse.left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-page) :is(#wrapper, #header-content, #footer-content, .navigation_content) {
+        width: min(calc(100% - 2rem), var(--eclipse-three-column-max));
+        max-width: var(--eclipse-three-column-max);
+    }
+}
+
 /* Native Geeklog pagination rendered through Eclipse pagenavigation.thtml. */
 body.theme-eclipse .gl-pagenav {
     display: block;
