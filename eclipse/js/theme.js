@@ -491,7 +491,7 @@
 
     function setupSeoAssistant(form) {
         var assistant = form.querySelector('[data-eclipse-seo-assistant]'); if (!assistant) return;
-        var title = form.querySelector('input[name="page_title"],input[name="title"]');
+        var title = form.querySelector('input[name="page_title"]') || form.querySelector('input[name="title"]');
         var storyTitle = form.querySelector('input[name="title"]');
         var slug = form.querySelector('input[name="sid"]');
         var description = form.querySelector('textarea[name="meta_description"]');
@@ -742,27 +742,69 @@
         if (!basic || !source || !document.getElementById('admin-storyeditor-title')) return;
         form.classList.add('eclipse-simple-story-editor');
 
-        function moveFieldAfter(selector, anchorSelector) {
-            var control = source.querySelector(selector);
-            var anchor = source.querySelector(anchorSelector);
-            if (!control || !anchor) return;
-            var definition = control.closest('dd');
-            var term = definition ? definition.previousElementSibling : null;
-            while (term && term.tagName !== 'DT') term = term.previousElementSibling;
-            var anchorDefinition = anchor.closest('dd');
-            if (!definition || !term || !anchorDefinition) return;
-            var reference = anchorDefinition.nextSibling;
-            source.insertBefore(term, reference);
-            source.insertBefore(definition, reference);
-            var description = definition.nextElementSibling;
-            while (description && description.tagName === 'DD' && description.classList.contains('description')) {
-                var current = description;
-                description = description.nextElementSibling;
-                source.insertBefore(current, reference);
-            }
+        // Keep the native controls, labels, descriptions and event handlers intact.
+        // Each DT and all of its following DDs belong to the same field.
+        function makePanel(className, heading) {
+            var panel = document.createElement('section');
+            panel.className = 'eclipse-editor-panel ' + className;
+            var title = document.createElement('h2');
+            title.textContent = heading;
+            panel.appendChild(title);
+            var list = document.createElement('dl');
+            list.className = 'form_block';
+            panel.appendChild(list);
+            return { node: panel, list: list };
         }
 
-        moveFieldAfter('#admin-storyeditor-page_title', '#admin-storyeditor-sid');
+        function moveField(selector, list) {
+            var control = source.querySelector(selector);
+            var definition = control && control.closest('dd');
+            if (!definition && control && control.closest('dt')) definition = control.closest('dt').nextElementSibling;
+            if (!definition || definition.parentNode !== source) return;
+            var term = definition.previousElementSibling;
+            while (term && term.tagName === 'DD') term = term.previousElementSibling;
+            if (!term || term.tagName !== 'DT') return;
+            var group = [term];
+            var next = term.nextElementSibling;
+            while (next && next.tagName === 'DD') {
+                group.push(next);
+                next = next.nextElementSibling;
+            }
+            group.forEach(function (node) { list.appendChild(node); });
+        }
+
+        var content = makePanel('eclipse-panel-content', labels.articleContent);
+        var seo = makePanel('eclipse-panel-seo', labels.seo);
+        var publish = makePanel('eclipse-panel-publish', labels.publish);
+        ['[name="title"]', '[name="postmode"]', '[name="introtext"]', '[name="bodytext"]'].forEach(function (selector) {
+            moveField(selector, content.list);
+        });
+        ['[name="sid"]', '[name="page_title"]', '[name="meta_description"]', '[name="meta_keywords"]'].forEach(function (selector) {
+            moveField(selector, seo.list);
+        });
+        // Topic selectors vary across Geeklog releases; locate the native label
+        // as a fallback without relying on translated text.
+        ['[name="publish_month"]', '#tid, [name="tid"], [name="tid[]"], label[for="tid"]', '[name="show_topic_icon"]', '[name="draft_flag"]', '[name="frontpage"]', '[name="archiveflag"]', '[name="expire_month"]'].forEach(function (selector) {
+            moveField(selector, publish.list);
+        });
+        [content, seo, publish].forEach(function (panel) {
+            if (panel.list.children.length) basic.insertBefore(panel.node, source);
+        });
+
+        // Unrecognized or release-specific settings remain in the original list.
+        var more = makePanel('eclipse-panel-more', labels.more);
+        basic.insertBefore(more.node, source);
+        more.node.replaceChild(source, more.list);
+
+        if (seo.list.children.length) {
+            var assistant = document.createElement('div');
+            assistant.className = 'eclipse-seo-assistant';
+            assistant.setAttribute('data-eclipse-seo-assistant', 'true');
+            assistant.innerHTML = '<h3></h3><div class="eclipse-search-preview"><strong data-seo-preview-title></strong><span data-seo-preview-url></span><p data-seo-preview-description></p></div><ul><li data-seo-check="title"></li><li data-seo-check="description"></li><li data-seo-check="slug"></li><li data-seo-check="content"></li></ul>';
+            assistant.querySelector('h3').textContent = labels.seoOverview;
+            seo.node.appendChild(assistant);
+            setupSeoAssistant(form);
+        }
 
         var access = basic.querySelector(':scope > fieldset');
         if (access) access.classList.add('eclipse-editor-access');
