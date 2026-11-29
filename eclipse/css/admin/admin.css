@@ -8,7 +8,7 @@ body.eclipse-admin-page{
   --eclipse-admin-muted:var(--eclipse-muted);
   --eclipse-admin-primary:var(--eclipse-primary);
   --eclipse-admin-success:#147d4f;
-  --eclipse-admin-info:#2c67c5;
+  --eclipse-admin-info:#1d4ed8;
   --eclipse-admin-warning:#9a6700;
   --eclipse-admin-danger:var(--eclipse-danger);
   --eclipse-admin-radius:var(--eclipse-radius);
@@ -296,5 +296,9 @@ body.eclipse-admin-page #autotags-autotageditor .form_block>dd{grid-column:1}
 body.eclipse-admin-page #autotags-autotageditor .form_block>dd.description{margin-top:0}
 }
 
-/* Dashboard notification badges. */
+/* Dashboard notification badges: follow Eclipse's explicit and automatic colour modes. */
+body.eclipse-admin-page.color-scheme-dark{--eclipse-admin-info:#2c67c5}
+@media (prefers-color-scheme:dark){
+  body.eclipse-admin-page.color-scheme-auto{--eclipse-admin-info:#2c67c5}
+}
 body.eclipse-admin-page .eclipse-dashboard-count,body.eclipse-admin-page .eclipse-attention-count{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.15rem;height:1.15rem;margin-left:.28rem;padding:0 .28rem;border-radius:999px;background:var(--eclipse-admin-info);color:#fff;font-size:.62rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
