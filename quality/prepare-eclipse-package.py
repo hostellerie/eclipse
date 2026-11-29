@@ -2,6 +2,9 @@
 from pathlib import Path
 import shutil
 import sys
+import json
+import subprocess
+from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'eclipse'
@@ -280,6 +283,22 @@ def prepare():
         text = php.read_text(encoding='utf-8', errors='ignore')
         if all(marker in text for marker in markers):
             fail('Unsafe package coupling detected in ' + str(php.relative_to(STAGE)))
+
+    # Identify the exact source revision and packaging time in Theme Studio.
+    try:
+        revision = subprocess.check_output(
+            ['git', 'rev-parse', 'HEAD'], cwd=ROOT, stderr=subprocess.DEVNULL,
+            text=True
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        revision = ''
+    build_info = {
+        'commit': revision,
+        'built_at': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC'),
+    }
+    (STAGE / 'BUILD.json').write_text(
+        json.dumps(build_info, indent=2) + '\n', encoding='utf-8'
+    )
 
     print(STAGE)
 
