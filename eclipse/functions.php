@@ -461,6 +461,19 @@ function eclipse_storage_prepare()
     return is_writable($root);
 }
 
+// Return actionable guidance without disclosing server filesystem paths.
+function eclipse_storage_diagnostic()
+{
+    $root = eclipse_storage_root();
+    if ($root === '') {
+        return eclipse_lang('storage_path_invalid');
+    }
+    if (!is_dir($root)) {
+        return eclipse_lang('storage_directory_missing');
+    }
+    return eclipse_lang('storage_directory_not_writable');
+}
+
 function eclipse_storage_name($name)
 {
     $allowed = array('eclipse-settings.json', 'eclipse-footer.json', 'eclipse-palettes.json', 'eclipse-history.json', 'storage-migration.json');
@@ -973,6 +986,9 @@ function eclipse_render_customizer()
     $customCssFr = strpos(strtolower((string) eclipse_html_language()), 'fr') === 0;
     $environmentGeeklog = defined('VERSION') ? VERSION : '2.2.2 minimum';
     $environmentDataWritable = eclipse_storage_prepare();
+    if (!$environmentDataWritable) {
+        $message .= '<p class="eclipse-notice eclipse-error" role="alert">' . $h(eclipse_storage_diagnostic()) . '</p>';
+    }
     $environmentHtml = '<dl class="eclipse-environment"><div><dt>Geeklog</dt><dd>' . $h($environmentGeeklog) . '</dd></div><div><dt>PHP</dt><dd>' . $h(PHP_VERSION) . '</dd></div><div><dt>ZIP updates</dt><dd class="' . (class_exists('ZipArchive') ? 'is-ok' : 'is-warning') . '">' . (class_exists('ZipArchive') ? 'Available' : 'ZipArchive missing') . '</dd></div><div><dt>Persistent JSON</dt><dd class="' . ($environmentDataWritable ? 'is-ok' : 'is-warning') . '">' . ($environmentDataWritable ? 'Writable sibling storage' : 'Not writable') . '</dd></div></dl>';
     $select = function ($name, $values) use ($o, $h) {
         $html = '<select name="eclipse[' . $h($name) . ']">';
