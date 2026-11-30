@@ -14,3 +14,54 @@
 .eclipse-customizer input[type=color]::-webkit-color-swatch-wrapper{padding:0}.eclipse-customizer input[type=color]::-webkit-color-swatch{border:0;border-radius:.28rem}.eclipse-customizer input[type=color]::-moz-color-swatch{border:0;border-radius:.28rem}
 @media(max-width:42rem){.eclipse-customizer .eclipse-color-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.eclipse-customizer .eclipse-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:.5rem}.eclipse-customizer .eclipse-draft-status{grid-column:1/-1;margin:0;padding:.15rem 0}.eclipse-customizer .eclipse-actions button,.eclipse-customizer .eclipse-actions input[type=submit]{width:100%;min-width:0;min-height:2.65rem;margin:0;padding:.5rem .65rem;white-space:normal;line-height:1.25}.eclipse-customizer .eclipse-actions input[type=submit]:last-child{grid-column:1/-1}}
 @media(max-width:27rem){.eclipse-customizer .eclipse-color-fields,.eclipse-customizer .eclipse-actions{grid-template-columns:1fr}.eclipse-customizer .eclipse-actions input[type=submit]:last-child{grid-column:auto}}
+
+/* The Studio must adapt to its actual container, not only the viewport. */
+.eclipse-customizer{container: eclipse-studio / inline-size;box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.eclipse-customizer .eclipse-settings-form,
+.eclipse-customizer fieldset,
+.eclipse-customizer .eclipse-studio-panel,
+.eclipse-customizer .eclipse-field-grid>label,
+.eclipse-customizer .eclipse-palette-tools>label,
+.eclipse-customizer .eclipse-palette-figure,
+.eclipse-customizer .eclipse-palette-save>label,
+.eclipse-customizer .eclipse-portability-grid>div,
+.eclipse-customizer .eclipse-backup-browser>form,
+.eclipse-customizer .eclipse-updater>form,
+.eclipse-customizer .eclipse-footer-group,
+.eclipse-customizer .eclipse-footer-link-row{box-sizing:border-box;min-width:0;max-width:100%}
+.eclipse-customizer input:not([type=checkbox]):not([type=radio]),.eclipse-customizer select,.eclipse-customizer textarea,.eclipse-customizer button{box-sizing:border-box;min-width:0;max-width:100%}
+.eclipse-customizer button{white-space:normal}
+.eclipse-customizer .eclipse-field-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.eclipse-customizer .eclipse-palette-tools{grid-template-columns:minmax(0,18rem) minmax(0,21rem)}
+.eclipse-customizer .eclipse-palette-preview{box-sizing:border-box}
+.eclipse-customizer .eclipse-palette-save{grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(0,max-content)}
+.eclipse-customizer .eclipse-updater,.eclipse-customizer .eclipse-backup-browser{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+.eclipse-customizer .eclipse-section-heading{margin:0 0 .75rem}
+.eclipse-customizer .eclipse-studio-tabs{flex-wrap:wrap}
+.eclipse-customizer .eclipse-actions{flex-wrap:wrap}
+body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic #wrapper>.eclipse-studio-full-row{grid-column:1/-1;margin:0;min-width:0;width:100%}
+@media(min-width:48rem){
+  body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic.left-center-right #wrapper>.eclipse-studio-full-row{grid-row:2}
+}
+@container eclipse-studio (max-width:48rem){
+  .eclipse-customizer .eclipse-palette-tools,
+  .eclipse-customizer .eclipse-palette-save,
+  .eclipse-customizer .eclipse-portability-grid,
+  .eclipse-customizer .eclipse-updater,
+  .eclipse-customizer .eclipse-backup-browser{grid-template-columns:minmax(0,1fr)}
+  .eclipse-customizer .eclipse-footer-link-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"label" "url" "options" "remove"}
+  .eclipse-customizer .eclipse-footer-legal-fields{grid-template-columns:minmax(0,1fr)!important}
+  .eclipse-customizer .eclipse-onboarding,.eclipse-customizer .eclipse-environment{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eclipse-customizer .eclipse-section-heading{justify-content:flex-start}
+}
+@container eclipse-studio (max-width:28rem){
+  .eclipse-customizer .eclipse-field-grid,
+  .eclipse-customizer .eclipse-onboarding,
+  .eclipse-customizer .eclipse-environment{grid-template-columns:minmax(0,1fr)}
+  .eclipse-customizer .eclipse-actions>button{flex:1 1 100%}
+}
+@media(max-width:42rem){
+  .eclipse-customizer .eclipse-palette-tools,.eclipse-customizer .eclipse-palette-save,
+  .eclipse-customizer .eclipse-portability-grid,.eclipse-customizer .eclipse-updater,
+  .eclipse-customizer .eclipse-backup-browser{grid-template-columns:minmax(0,1fr)}
+}
