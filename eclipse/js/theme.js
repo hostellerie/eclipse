@@ -508,7 +508,26 @@
         identifyPalette();
         previewColors(initialColors);
     }
-    function setupStudio() { setupStudioTabs(); setupPalettePreview(); }
+    function placeClassicStudio() {
+        // Keep the native administration columns, but give Studio its own full-width row.
+        if (!document.body.classList.contains('eclipse-admin-page') ||
+            !document.body.classList.contains('admin-ui-mode-classic') ||
+            !document.body.classList.contains('left-center-right')) return;
+        var studio = document.getElementById('eclipse-theme-studio');
+        var wrapper = document.getElementById('wrapper');
+        if (!studio || !wrapper || studio.parentNode === wrapper) return;
+        studio.classList.add('eclipse-studio-full-row');
+        var heading = studio.querySelector('h2');
+        if (heading) {
+            if (!heading.id) heading.id = 'eclipse-theme-studio-title';
+            studio.setAttribute('aria-labelledby', heading.id);
+        }
+        wrapper.appendChild(studio);
+        if (window.location.hash === '#eclipse-theme-studio') {
+            window.requestAnimationFrame(function () { studio.scrollIntoView({block:'start'}); });
+        }
+    }
+    function setupStudio() { placeClassicStudio(); setupStudioTabs(); setupPalettePreview(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupStudio, { once: true });
     else setupStudio();
 
