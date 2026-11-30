@@ -236,7 +236,7 @@
             links.forEach(function (entry) {
                 var original = entry.original;
                 var item = document.createElement('li'); var link = document.createElement('a');
-                link.href = original.href; link.textContent = /^studio$/i.test(sectionLabel) && /#eclipse-theme-studio$/.test(original.href) ? 'Theme Studio' : original.textContent.trim();
+                link.href = original.href; link.textContent = /^studio$/i.test(sectionLabel) && /#eclipse-theme-studio$/.test(original.href) ? ((window.ECLIPSE_LANG && window.ECLIPSE_LANG.theme_studio) || 'Theme Studio') : original.textContent.trim();
                 if (original.parentNode && /adminoption_off|sideoption_off/.test(original.parentNode.className || '')) link.setAttribute('aria-current', 'page');
                 item.appendChild(link); existingList.appendChild(item);
                 if (entry.key) known[entry.key] = link;
@@ -253,7 +253,7 @@
         links.forEach(function (entry) {
             var original = entry.original;
             var item = document.createElement('li'); var link = document.createElement('a');
-            link.href = original.href; link.textContent = /^studio$/i.test(sectionLabel) && /#eclipse-theme-studio$/.test(original.href) ? 'Theme Studio' : original.textContent.trim();
+            link.href = original.href; link.textContent = /^studio$/i.test(sectionLabel) && /#eclipse-theme-studio$/.test(original.href) ? ((window.ECLIPSE_LANG && window.ECLIPSE_LANG.theme_studio) || 'Theme Studio') : original.textContent.trim();
             if (original.parentNode && /adminoption_off|sideoption_off/.test(original.parentNode.className || '')) link.setAttribute('aria-current', 'page');
             item.appendChild(link); list.appendChild(item);
             if (entry.key) known[entry.key] = link;
@@ -338,12 +338,16 @@
         if (nativeSource) addSource(nativeSource);
 
         var studioLink = dashboard ? dashboard.querySelector('.eclipse-studio-launch[href]') : null;
-        if (!studioLink && nativeSource) studioLink = nativeSource.querySelector('.eclipse-native-studio-link[href]');
+        if (!studioLink) studioLink = document.querySelector('.eclipse-native-studio-link[href]');
         if (studioLink) addSection('Studio', [studioLink]);
     } else if (nativeSource) {
         addSource(nativeSource);
-        var nativeStudioLink = nativeSource.querySelector('.eclipse-native-studio-link[href]'); if (nativeStudioLink) addSection('Studio', [nativeStudioLink]);
-    } else sources.forEach(addSource);
+        var nativeStudioLink = document.querySelector('.eclipse-native-studio-link[href]'); if (nativeStudioLink) addSection('Studio', [nativeStudioLink]);
+    } else {
+        sources.forEach(addSource);
+        var fallbackStudioLink = document.querySelector('.eclipse-native-studio-link[href]');
+        if (fallbackStudioLink) addSection('Studio', [fallbackStudioLink]);
+    }
     if (dashboard && dashboardGroups.length) {
         var dashboardHost = dashboard.closest ? dashboard.closest('.block-center') : null;
         if (dashboardHost) dashboardHost.classList.add('eclipse-dashboard-host');
