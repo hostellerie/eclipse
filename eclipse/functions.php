@@ -852,14 +852,14 @@ function eclipse_render_customizer()
     $tokenName = defined('CSRF_TOKEN') ? CSRF_TOKEN : 'token';
     if (isset($_POST['eclipse_update'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
-            $message = '<p class="eclipse-notice eclipse-error">Security token rejected. No update was installed.</p>';
+            $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_update'), ENT_QUOTES, 'UTF-8') . '</p>';
         } else {
             $result = eclipse_install_uploaded_update(isset($_FILES['eclipse_archive']) ? $_FILES['eclipse_archive'] : array());
             $message = '<p class="eclipse-notice ' . ($result['success'] ? 'eclipse-success' : 'eclipse-error') . '">' . htmlspecialchars($result['message'], ENT_QUOTES, 'UTF-8') . '</p>';
         }
     } elseif (isset($_POST['eclipse_backup_restore'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
-            $message = '<p class="eclipse-notice eclipse-error">Security token rejected. No backup was restored.</p>';
+            $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_backup'), ENT_QUOTES, 'UTF-8') . '</p>';
         } else {
             $dataDir = !empty($_CONF['path_data']) ? rtrim($_CONF['path_data'], '/\\') : '';
             $backupRoot = eclipse_persistent_root();
@@ -869,19 +869,19 @@ function eclipse_render_customizer()
             $validName = preg_match('/^eclipse-[0-9A-Za-z._-]+$/', $backupName) && $rootReal !== false && $selectedReal !== false && strpos($selectedReal . DIRECTORY_SEPARATOR, $rootReal . DIRECTORY_SEPARATOR) === 0 && is_file($selectedReal . DIRECTORY_SEPARATOR . 'theme.ini');
             $safetyBackup = $backupRoot . DIRECTORY_SEPARATOR . 'eclipse-before-rollback-' . date('Ymd-His');
             if (!$validName) {
-                $message = '<p class="eclipse-notice eclipse-error">Select a valid Eclipse backup.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('backup_select'), ENT_QUOTES, 'UTF-8') . '</p>';
             } elseif (!eclipse_copy_tree(__DIR__, $safetyBackup, 0750, 0640)) {
-                $message = '<p class="eclipse-notice eclipse-error">Unable to create the pre-rollback safety backup.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('backup_pre_rollback'), ENT_QUOTES, 'UTF-8') . '</p>';
             } elseif (!eclipse_copy_tree($selectedBackup, __DIR__, 0755, 0644)) {
-                $message = '<p class="eclipse-notice eclipse-error">Backup restoration failed. The pre-rollback copy remains available.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('backup_restore_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
-                $message = '<p class="eclipse-notice eclipse-success">Theme backup restored and Eclipse theme caches cleared. Reload the page.</p>';
+                $message = '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('rollback_success'), ENT_QUOTES, 'UTF-8') . '</p>';
                 eclipse_clear_theme_cache();
             }
         }
     } elseif (isset($_POST['eclipse_history_restore'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
-            $message = '<p class="eclipse-notice eclipse-error">Security token rejected. History was not restored.</p>';
+            $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_history'), ENT_QUOTES, 'UTF-8') . '</p>';
         } else {
             $restoreId = isset($_POST['eclipse_history_id']) ? (string) $_POST['eclipse_history_id'] : '';
             $history = eclipse_data_json('eclipse-history.json', array());
@@ -900,50 +900,50 @@ function eclipse_render_customizer()
                 }
             }
             if ($restored) eclipse_clear_theme_cache();
-            $message = $restored ? '<p class="eclipse-notice eclipse-success">Settings, footer links and palettes restored from history.</p>' : '<p class="eclipse-notice eclipse-error">The selected history entry could not be restored completely.</p>';
+            $message = $restored ? '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('history_restored'), ENT_QUOTES, 'UTF-8') . '</p>' : '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('history_restore_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
         }
     } elseif (isset($_POST['eclipse_palette_save']) || isset($_POST['eclipse_palette_delete'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
-            $message = '<p class="eclipse-notice eclipse-error">Security token rejected. No palette was changed.</p>';
+            $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_palette'), ENT_QUOTES, 'UTF-8') . '</p>';
         } else {
             $name = isset($_POST['eclipse_palette_name']) ? trim(strip_tags((string) $_POST['eclipse_palette_name'])) : '';
             $name = function_exists('mb_substr') ? mb_substr($name, 0, 50, 'UTF-8') : substr($name, 0, 50);
             $palettes = eclipse_data_json('eclipse-palettes.json', array());
             if ($name === '') {
-                $message = '<p class="eclipse-notice eclipse-error">Enter a palette name.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('palette_name_required'), ENT_QUOTES, 'UTF-8') . '</p>';
             } elseif (isset($_POST['eclipse_palette_delete'])) {
                 unset($palettes[$name]);
                 $paletteSaved = eclipse_write_data_json('eclipse-palettes.json', eclipse_sanitize_palettes($palettes));
                 if ($paletteSaved) eclipse_clear_theme_cache();
-                $message = $paletteSaved ? '<p class="eclipse-notice eclipse-success">Custom palette removed and Eclipse theme caches cleared.</p>' : '<p class="eclipse-notice eclipse-error">Unable to update persistent palette storage.</p>';
+                $message = $paletteSaved ? '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('palette_removed'), ENT_QUOTES, 'UTF-8') . '</p>' : '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('palette_update_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
                 $submitted = isset($_POST['eclipse']) && is_array($_POST['eclipse']) ? $_POST['eclipse'] : array();
                 $colors = eclipse_sanitize_options($submitted);
                 $palette = array();
                 foreach (array('color_primary', 'color_secondary', 'color_link', 'color_background', 'color_surface', 'color_text') as $colorKey) if (isset($colors[$colorKey])) $palette[$colorKey] = $colors[$colorKey];
                 if (count($palette) !== 6) {
-                    $message = '<p class="eclipse-notice eclipse-error">The custom palette contains invalid colors.</p>';
+                    $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('palette_invalid'), ENT_QUOTES, 'UTF-8') . '</p>';
                 } else {
                     $palettes[$name] = $palette;
                     ksort($palettes);
                     $paletteSaved = eclipse_write_data_json('eclipse-palettes.json', eclipse_sanitize_palettes($palettes));
                     if ($paletteSaved) eclipse_clear_theme_cache();
-                    $message = $paletteSaved ? '<p class="eclipse-notice eclipse-success">Custom palette saved and Eclipse theme caches cleared.</p>' : '<p class="eclipse-notice eclipse-error">Unable to write persistent palette storage.</p>';
+                    $message = $paletteSaved ? '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('palette_saved'), ENT_QUOTES, 'UTF-8') . '</p>' : '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('palette_write_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
                 }
             }
         }
     } elseif (isset($_POST['eclipse_save']) || isset($_POST['eclipse_reset'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
-            $message = '<p class="eclipse-notice eclipse-error">Security token rejected. No setting was saved.</p>';
+            $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_settings'), ENT_QUOTES, 'UTF-8') . '</p>';
         } elseif (isset($_POST['eclipse_reset'])) {
             eclipse_record_settings_history('Before restoring defaults');
             $settingsRemoved = eclipse_delete_data_json('eclipse-settings.json');
             $footerRemoved = eclipse_delete_data_json('eclipse-footer.json');
             if ($settingsRemoved && $footerRemoved) {
                 eclipse_clear_theme_cache();
-                $message = '<p class="eclipse-notice eclipse-success">Saved settings and footer links removed from persistent JSON storage. Eclipse defaults will be used on the next page load.</p>';
+                $message = '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('defaults_restored'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
-                $message = '<p class="eclipse-notice eclipse-error">Unable to remove one or more persistent Eclipse documents.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('defaults_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
             }
         } else {
             $submitted = isset($_POST['eclipse']) && is_array($_POST['eclipse']) ? $_POST['eclipse'] : array();
@@ -963,9 +963,9 @@ function eclipse_render_customizer()
             $stateSaved = eclipse_write_complete_state(array('settings' => $settings, 'footer' => $footerSettings, 'palettes' => $portablePalettes));
             if ($historySaved && $stateSaved) {
                 eclipse_clear_theme_cache();
-                $message = '<p class="eclipse-notice eclipse-success">Complete Eclipse settings, footer links and palettes saved persistently.</p>';
+                $message = '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('settings_saved'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
-                $message = '<p class="eclipse-notice eclipse-error">Unable to store the complete Eclipse state safely.</p>';
+                $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('settings_save_failed'), ENT_QUOTES, 'UTF-8') . '</p>';
             }
         }
     }
@@ -1094,26 +1094,23 @@ function eclipse_install_uploaded_update($upload)
 {
     global $_CONF;
     $fail = function ($message) { return array('success' => false, 'message' => $message); };
-    if (!class_exists('ZipArchive')) return $fail('The PHP ZipArchive extension is not available.');
-    if (!is_array($upload) || !isset($upload['error']) || $upload['error'] !== UPLOAD_ERR_OK) return $fail('The ZIP upload failed.');
-    if (empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name'])) return $fail('The uploaded file could not be verified.');
-    if (empty($upload['size']) || $upload['size'] > 20971520) return $fail('The archive must be smaller than 20 MB.');
+    if (!class_exists('ZipArchive')) return $fail(eclipse_lang('zip_missing'));
+    if (!is_array($upload) || !isset($upload['error']) || $upload['error'] !== UPLOAD_ERR_OK) return $fail(eclipse_lang('zip_failed'));
+    if (empty($upload['tmp_name']) || !is_uploaded_file($upload['tmp_name'])) return $fail(eclipse_lang('zip_unverified'));
+    if (empty($upload['size']) || $upload['size'] > 20971520) return $fail(eclipse_lang('zip_size'));
     $archiveName = isset($upload['name']) ? basename((string) $upload['name']) : '';
-    if (!preg_match('/\.zip$/i', $archiveName)) return $fail('Only ZIP archives are accepted.');
+    if (!preg_match('/\.zip$/i', $archiveName)) return $fail(eclipse_lang('zip_only'));
     if (stripos($archiveName, 'eclipse') === false) {
-        $language = isset($_CONF['language']) ? strtolower((string) $_CONF['language']) : '';
-        return $fail(strpos($language, 'french') === 0
-            ? 'Le nom du fichier ne contient pas le mot « eclipse ».'
-            : 'The file name does not contain the word "eclipse".');
+        return $fail(eclipse_lang('archive_filename_error'));
     }
     $dataDir = !empty($_CONF['path_data']) ? rtrim($_CONF['path_data'], '/\\') : '';
-    if ($dataDir === '' || !is_dir($dataDir) || !is_writable($dataDir)) return $fail('The Geeklog data directory is missing or not writable.');
+    if ($dataDir === '' || !is_dir($dataDir) || !is_writable($dataDir)) return $fail(eclipse_lang('zip_data_dir'));
     $workRoot = $dataDir . DIRECTORY_SEPARATOR . 'eclipse-updates';
-    if (!is_dir($workRoot) && !@mkdir($workRoot, 0750, true)) return $fail('Unable to create data/eclipse-updates.');
+    if (!is_dir($workRoot) && !@mkdir($workRoot, 0750, true)) return $fail(eclipse_lang('zip_work_dir'));
     $job = $workRoot . DIRECTORY_SEPARATOR . 'update-' . date('Ymd-His') . '-' . substr(sha1(uniqid('', true)), 0, 8);
-    if (!@mkdir($job, 0750, true)) return $fail('Unable to create the temporary update directory.');
+    if (!@mkdir($job, 0750, true)) return $fail(eclipse_lang('zip_temp_dir'));
     $zip = new ZipArchive();
-    if ($zip->open($upload['tmp_name']) !== true) return $fail('The uploaded archive is not a readable ZIP file.');
+    if ($zip->open($upload['tmp_name']) !== true) return $fail(eclipse_lang('zip_unreadable'));
 
     $packageMarker = 'eclipse/ECLIPSE_THEME_PACKAGE.txt';
     $markerData = false;
@@ -1131,35 +1128,35 @@ function eclipse_install_uploaded_update($upload)
         || !preg_match('/^theme=eclipse$/m', $markerData)
         || !preg_match('/^format=1$/m', $markerData)) {
         $zip->close(); eclipse_remove_tree($job);
-        return $fail('This is not an official Eclipse theme package or its package marker is invalid.');
+        return $fail(eclipse_lang('zip_marker'));
     }
 
     $allowed = '/\.(?:php|ini|thtml|thtmlx|css|js|json|md|txt|html|svg|png|jpe?g|gif|ico)$/i';
     for ($i = 0; $i < $zip->numFiles; $i++) {
         $name = str_replace('\\', '/', (string) $zip->getNameIndex($i));
         if ($name === '' || strpos($name, "\0") !== false || $name[0] === '/' || preg_match('#(^|/)\.\.(/|$)#', $name) || strpos($name, 'eclipse/') !== 0) {
-            $zip->close(); eclipse_remove_tree($job); return $fail('Unsafe or unexpected path in the archive: ' . $name);
+            $zip->close(); eclipse_remove_tree($job); return $fail(sprintf(eclipse_lang('zip_path_unsafe'), $name));
         }
         if (substr($name, -1) === '/') continue;
         if (!preg_match($allowed, $name)) {
-            $zip->close(); eclipse_remove_tree($job); return $fail('File type not allowed in the archive: ' . $name);
+            $zip->close(); eclipse_remove_tree($job); return $fail(sprintf(eclipse_lang('zip_type_invalid'), $name));
         }
         if (method_exists($zip, 'getExternalAttributesIndex')) {
             $opsys = 0; $attr = 0;
             if ($zip->getExternalAttributesIndex($i, $opsys, $attr) && (($attr >> 16) & 0170000) === 0120000) {
-                $zip->close(); eclipse_remove_tree($job); return $fail('Symbolic links are not allowed in updates.');
+                $zip->close(); eclipse_remove_tree($job); return $fail(eclipse_lang('zip_symlinks'));
             }
         }
         $target = $job . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $name);
         $parent = dirname($target);
         if (!is_dir($parent) && !@mkdir($parent, 0750, true)) {
-            $zip->close(); eclipse_remove_tree($job); return $fail('Unable to prepare the temporary update tree.');
+            $zip->close(); eclipse_remove_tree($job); return $fail(eclipse_lang('zip_prepare_tree'));
         }
         $source = $zip->getStream($zip->getNameIndex($i));
         $destination = @fopen($target, 'wb');
         if (!$source || !$destination) {
             if (is_resource($source)) fclose($source); if (is_resource($destination)) fclose($destination);
-            $zip->close(); eclipse_remove_tree($job); return $fail('Unable to extract ' . $name);
+            $zip->close(); eclipse_remove_tree($job); return $fail(sprintf(eclipse_lang('zip_extract_failed'), $name));
         }
         stream_copy_to_stream($source, $destination); fclose($source); fclose($destination);
     }
@@ -1167,42 +1164,41 @@ function eclipse_install_uploaded_update($upload)
     $sourceTheme = $job . DIRECTORY_SEPARATOR . 'eclipse';
     $manifest = $sourceTheme . DIRECTORY_SEPARATOR . 'theme.ini';
     $functions = $sourceTheme . DIRECTORY_SEPARATOR . 'functions.php';
-    if (!is_file($manifest) || !is_file($functions)) { eclipse_remove_tree($job); return $fail('The ZIP does not contain a complete eclipse/ theme.'); }
+    if (!is_file($manifest) || !is_file($functions)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_incomplete')); }
     $ini = @parse_ini_file($manifest, true);
     $newVersion = isset($ini['theme']['version']) ? $ini['theme']['version'] : '';
-    if (!preg_match('/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/', $newVersion)) { eclipse_remove_tree($job); return $fail('The archive has no valid Eclipse version.'); }
+    if (!preg_match('/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/', $newVersion)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_version')); }
     $integrityError = eclipse_verify_package_manifest($sourceTheme, $newVersion);
     if ($integrityError !== '') { eclipse_remove_tree($job); return $fail($integrityError); }
     $themeDir = __DIR__;
-    if (!is_dir($themeDir) || !is_writable($themeDir)) { eclipse_remove_tree($job); return $fail('The eclipse theme directory is not writable by PHP.'); }
+    if (!is_dir($themeDir) || !is_writable($themeDir)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_theme_writable')); }
     $backupRoot = eclipse_persistent_root();
-    if ($backupRoot === '' || (!is_dir($backupRoot) && !@mkdir($backupRoot, 0750, true))) { eclipse_remove_tree($job); return $fail('Unable to create the persistent Eclipse backup directory.'); }
+    if ($backupRoot === '' || (!is_dir($backupRoot) && !@mkdir($backupRoot, 0750, true))) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_backup_dir')); }
     $backup = $backupRoot . DIRECTORY_SEPARATOR . 'eclipse-' . date('Ymd-His');
-    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail('Unable to create the safety backup. No update was applied.'); }
-    if (!eclipse_copy_tree($sourceTheme, $themeDir, 0755, 0644)) { eclipse_remove_tree($job); return $fail('The update copy failed. Restore the latest persistent Eclipse backup.'); }
+    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_backup_failed')); }
+    if (!eclipse_copy_tree($sourceTheme, $themeDir, 0755, 0644)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_copy_failed')); }
 
     $installedError = eclipse_verify_installed_manifest($themeDir);
     if ($installedError !== '') {
         eclipse_remove_tree($job);
-        return $fail($installedError . ' Restore the latest persistent Eclipse backup.');
+        return $fail($installedError . ' ' . eclipse_lang('zip_restore_advice'));
     }
 
     $touchedTemplates = eclipse_touch_installed_templates($themeDir);
 
     eclipse_remove_tree($job);
     $cacheMessage = eclipse_clear_theme_cache()
-        ? ' Geeklog template and generated CSS caches were cleared.'
-        : ' Geeklog template/CSS caches could not be cleared automatically.';
+        ? ' ' . eclipse_lang('zip_cache_cleared')
+        : ' ' . eclipse_lang('zip_cache_failed');
 
     return array(
         'success' => true,
-        'message' => 'Eclipse ' . $newVersion
-            . ' installed successfully and verified at ' . $themeDir . '.'
+        'message' => sprintf(eclipse_lang('zip_installed'), $newVersion, $themeDir)
             . $cacheMessage
             . ($touchedTemplates === false
-                ? ' Template timestamps could not be refreshed.'
-                : ' Refreshed ' . (int) $touchedTemplates . ' template timestamp(s).')
-            . ' PHP OPcache entries were invalidated when supported.'
+                ? ' ' . eclipse_lang('zip_timestamps_failed')
+                : ' ' . sprintf(eclipse_lang('zip_timestamps'), (int) $touchedTemplates))
+            . ' ' . eclipse_lang('zip_opcache')
     );
 }
 
@@ -1242,12 +1238,12 @@ function eclipse_verify_installed_manifest($themeRoot)
 {
     $manifestPath = rtrim($themeRoot, "/\\") . DIRECTORY_SEPARATOR . 'MANIFEST.json';
     if (!is_file($manifestPath)) {
-        return 'Installed Eclipse manifest is missing.';
+        return eclipse_lang('installed_manifest_missing');
     }
 
     $manifest = json_decode(@file_get_contents($manifestPath), true);
     if (!is_array($manifest) || !isset($manifest['files']) || !is_array($manifest['files'])) {
-        return 'Installed Eclipse manifest is invalid.';
+        return eclipse_lang('installed_manifest_invalid');
     }
 
     foreach ($manifest['files'] as $relative => $hash) {
@@ -1260,7 +1256,7 @@ function eclipse_verify_installed_manifest($themeRoot)
             . str_replace('/', DIRECTORY_SEPARATOR, $relative);
 
         if (!is_file($path) || strtolower(hash_file('sha256', $path)) !== strtolower((string) $hash)) {
-            return 'Installed Eclipse file verification failed for ' . $relative . '.';
+            return sprintf(eclipse_lang('installed_file_failed'), $relative);
         }
 
         if (substr($relative, -4) === '.php'
@@ -1275,22 +1271,22 @@ function eclipse_verify_installed_manifest($themeRoot)
 function eclipse_verify_package_manifest($themeRoot, $expectedVersion)
 {
     $manifestPath = $themeRoot . DIRECTORY_SEPARATOR . 'MANIFEST.json';
-    if (!is_file($manifestPath)) return 'The Eclipse package integrity manifest is missing.';
+    if (!is_file($manifestPath)) return eclipse_lang('integrity_missing');
     $manifest = json_decode(@file_get_contents($manifestPath), true);
-    if (!is_array($manifest) || !isset($manifest['version'], $manifest['algorithm'], $manifest['files']) || $manifest['version'] !== $expectedVersion || strtolower($manifest['algorithm']) !== 'sha256' || !is_array($manifest['files'])) return 'The Eclipse package integrity manifest is invalid.';
+    if (!is_array($manifest) || !isset($manifest['version'], $manifest['algorithm'], $manifest['files']) || $manifest['version'] !== $expectedVersion || strtolower($manifest['algorithm']) !== 'sha256' || !is_array($manifest['files'])) return eclipse_lang('integrity_invalid');
     $expected = array();
     foreach ($manifest['files'] as $relative => $hash) {
         $relative = str_replace('\\', '/', (string) $relative);
-        if ($relative === '' || $relative === 'MANIFEST.json' || $relative[0] === '/' || strpos($relative, '../') !== false || !preg_match('/^[0-9A-Za-z._\/-]+$/', $relative) || !preg_match('/^[0-9a-f]{64}$/i', $hash)) return 'The Eclipse package integrity manifest contains an unsafe entry.';
+        if ($relative === '' || $relative === 'MANIFEST.json' || $relative[0] === '/' || strpos($relative, '../') !== false || !preg_match('/^[0-9A-Za-z._\/-]+$/', $relative) || !preg_match('/^[0-9a-f]{64}$/i', $hash)) return eclipse_lang('integrity_unsafe');
         $path = $themeRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-        if (!is_file($path) || strtolower(hash_file('sha256', $path)) !== strtolower($hash)) return 'Package integrity check failed for ' . $relative . '.';
+        if (!is_file($path) || strtolower(hash_file('sha256', $path)) !== strtolower($hash)) return sprintf(eclipse_lang('zip_integrity_failed'), $relative);
         $expected[$relative] = true;
     }
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($themeRoot, FilesystemIterator::SKIP_DOTS));
     foreach ($iterator as $file) {
         if (!$file->isFile() || $file->isLink()) continue;
         $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($themeRoot) + 1));
-        if ($relative !== 'MANIFEST.json' && !isset($expected[$relative])) return 'Unexpected file missing from the integrity manifest: ' . $relative . '.';
+        if ($relative !== 'MANIFEST.json' && !isset($expected[$relative])) return sprintf(eclipse_lang('zip_manifest_extra'), $relative);
     }
     return '';
 }
