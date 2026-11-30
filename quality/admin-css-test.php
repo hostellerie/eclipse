@@ -16,4 +16,41 @@ foreach (array(
     adminCssAssert(strpos($css, $fragment) !== false, 'missing selector: ' . $fragment);
 }
 adminCssAssert(substr_count($css, '{') === substr_count($css, '}'), 'unbalanced block delimiters');
-echo "Eclipse administration CSS regression tests passed\n";
+// Exercise the production access and sidebar policy without a live Geeklog database.
+$source = file_get_contents(dirname(__DIR__) . '/eclipse/functions.php');
+foreach (array(
+    array('function eclipse_is_admin_request()', 'function eclipse_is_story_editor()'),
+    array('function eclipse_admin_studio_source()', 'function eclipse_theme_version()'),
+    array('function eclipse_sidebar_classes(', 'function eclipse_theme_classes()')
+) as $range) {
+    $start = strpos($source, $range[0]);
+    $end = strpos($source, $range[1], $start);
+    adminCssAssert($start !== false && $end !== false && $end > $start, 'missing production helper');
+    eval(substr($source, $start, $end - $start));
+}
+function SEC_inGroup($group) { return $group === 'Root' && !empty($GLOBALS['test_root']); }
+function eclipse_lang($key) { return $key === 'theme_studio' ? 'Studio du thème' : $key; }
+$_CONF = array('site_admin_url' => 'https://example.test/admin');
+foreach (array(false, true) as $left) {
+    foreach (array(false, true) as $right) {
+        $options = array('show_left_sidebar' => $left, 'show_right_sidebar' => $right);
+        adminCssAssert(eclipse_sidebar_classes($options, true) === array('show-left-sidebar', 'show-right-sidebar'), 'admin navigation cannot depend on public sidebars');
+        adminCssAssert(eclipse_sidebar_classes($options, false) === array($left ? 'show-left-sidebar' : 'hide-left-sidebar', $right ? 'show-right-sidebar' : 'hide-right-sidebar'), 'public sidebar choices must remain intact');
+    }
+}
+foreach (array('/admin/', '/admin/index.php', '/admin/story.php', '/index.php') as $path) {
+    $_SERVER['PHP_SELF'] = $path;
+    $GLOBALS['test_root'] = false;
+    adminCssAssert(eclipse_admin_studio_source() === '', 'non-Root must not see Studio shortcut');
+    $GLOBALS['test_root'] = true;
+    $shortcut = eclipse_admin_studio_source();
+    adminCssAssert(strpos($shortcut, 'https://example.test/admin/index.php#eclipse-theme-studio') !== false, 'Root shortcut must work on every page');
+    adminCssAssert(strpos($shortcut, 'Studio du thème') !== false, 'shortcut must use active language');
+}
+$_SERVER['PHP_SELF'] = '/admin/';
+adminCssAssert(eclipse_admin_page() === 'index', 'directory dashboard must load Studio assets');
+$header = file_get_contents(dirname(__DIR__) . '/eclipse/header.thtml');
+adminCssAssert(strpos($header, '<details id="eclipse-admin-native-source"') !== false, 'native menu must be available without JavaScript');
+adminCssAssert(strpos($header, 'id="eclipse-admin-native-source" hidden') === false, 'native menu must not be unconditionally hidden');
+adminCssAssert(strpos($css, 'admin-ui-mode-modern.eclipse-admin-enhanced .eclipse-admin-native-fallback{display:none!important}') !== false, 'only successful modern enhancement hides native fallback');
+echo "Eclipse administration CSS and recovery access regression tests passed\n";
