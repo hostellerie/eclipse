@@ -302,3 +302,13 @@ body.eclipse-admin-page.color-scheme-dark{--eclipse-admin-info:#2c67c5}
   body.eclipse-admin-page.color-scheme-auto{--eclipse-admin-info:#2c67c5}
 }
 body.eclipse-admin-page .eclipse-dashboard-count,body.eclipse-admin-page .eclipse-attention-count{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.15rem;height:1.15rem;margin-left:.28rem;padding:0 .28rem;border-radius:999px;background:var(--eclipse-admin-info);color:#fff;font-size:.62rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+
+/* Native menu stays usable in Classic Eclipse and if the modern script fails. */
+body.eclipse-admin-page .eclipse-admin-native-fallback{margin:0 0 1rem;padding:.65rem .85rem;border:1px solid var(--eclipse-admin-border);border-radius:.6rem;background:var(--eclipse-admin-surface)}
+body.eclipse-admin-page .eclipse-admin-native-fallback>summary{cursor:pointer;font-weight:700;color:var(--eclipse-admin-primary)}
+body.eclipse-admin-page.admin-ui-mode-modern.eclipse-admin-enhanced .eclipse-admin-native-fallback{display:none!important}
+/* Compact native Command & Control cards, retaining Geeklog's original icons. */
+body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic .eclipse-command-page .admin-commandcontrol{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem}
+body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic .eclipse-command-page .admin-commandcontrol li a{flex-direction:row;align-items:center;justify-content:flex-start;gap:.65rem;min-height:4rem;padding:.65rem;box-shadow:none}
+body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic .eclipse-command-page .admin-commandcontrol li a>img{flex:0 0 2.15rem;width:2.15rem;height:2.15rem;max-width:2.15rem;max-height:2.15rem;margin:0}
+body.theme-eclipse.eclipse-admin-page.admin-ui-mode-classic .eclipse-command-page .admin-commandcontrol li a::after{margin:0 0 0 auto;align-self:center}
