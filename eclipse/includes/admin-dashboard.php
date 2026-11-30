@@ -541,10 +541,10 @@ function eclipse_admin_dashboard_is_main_page()
     $script = str_replace('\\', '/', $script);
 
     if ($adminPath !== '') {
-        return $script === $adminPath . '/index.php';
+        return $script === $adminPath . '/index.php' || rtrim($script, '/') === $adminPath;
     }
 
-    return preg_match('#/admin/index\.php$#i', $script) === 1;
+    return preg_match('#/admin(?:/index\.php|/?)$#i', $script) === 1;
 }
 
 function eclipse_admin_dashboard_overview_enhancer($attention, $hasComments, $pluginAttention)
