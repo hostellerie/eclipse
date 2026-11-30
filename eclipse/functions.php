@@ -319,10 +319,10 @@ function eclipse_title_includes_site_name()
     return in_array($script, array('search.php', 'users.php', 'usersettings.php', 'profiles.php', 'preferences.php', 'directory.php', 'submit.php', 'stats.php'), true);
 }
 
-function eclipse_theme_options()
+function eclipse_theme_options($refresh = false)
 {
     static $options;
-    if (isset($options)) {
+    if (!$refresh && isset($options)) {
         return $options;
     }
     $defaults = array(
@@ -840,10 +840,30 @@ function eclipse_write_complete_state($state)
     return true;
 }
 
+// Store empty overrides rather than deleting files: a missing file triggers
+// legacy migration and can resurrect settings the administrator just reset.
+function eclipse_reset_theme_state()
+{
+    return eclipse_write_complete_state(array(
+        'settings' => array(),
+        'footer' => array(),
+        'palettes' => eclipse_data_json('eclipse-palettes.json', array()),
+    ));
+}
+
+// Server-side result of the CSRF-checked Studio action, independent of language.
+function eclipse_studio_post_result($result = null)
+{
+    static $status = '';
+    if ($result !== null) $status = $result;
+    return $status;
+}
+
 function eclipse_render_customizer()
 {
     global $_CONF, $_TABLES;
     if (!function_exists('SEC_inGroup') || !SEC_inGroup('Root')) return '';
+    eclipse_studio_post_result('');
     $customCssActive = isset($_POST['eclipse_custom_css_save']) || isset($_POST['eclipse_custom_css_clear']);
     if ($customCssActive && function_exists('eclipse_custom_css_handle_request')) {
         eclipse_custom_css_handle_request();
@@ -938,10 +958,8 @@ function eclipse_render_customizer()
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
             $message = '<p class="eclipse-notice eclipse-error">' . htmlspecialchars(eclipse_lang('token_settings'), ENT_QUOTES, 'UTF-8') . '</p>';
         } elseif (isset($_POST['eclipse_reset'])) {
-            eclipse_record_settings_history('Before restoring defaults');
-            $settingsRemoved = eclipse_delete_data_json('eclipse-settings.json');
-            $footerRemoved = eclipse_delete_data_json('eclipse-footer.json');
-            if ($settingsRemoved && $footerRemoved) {
+            if (eclipse_record_settings_history('Before restoring defaults') && eclipse_reset_theme_state()) {
+                eclipse_studio_post_result('reset');
                 eclipse_clear_theme_cache();
                 $message = '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('defaults_restored'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
@@ -964,6 +982,7 @@ function eclipse_render_customizer()
             if ($portablePalettes === null) $portablePalettes = eclipse_data_json('eclipse-palettes.json', array());
             $stateSaved = eclipse_write_complete_state(array('settings' => $settings, 'footer' => $footerSettings, 'palettes' => $portablePalettes));
             if ($historySaved && $stateSaved) {
+                eclipse_studio_post_result('save');
                 eclipse_clear_theme_cache();
                 $message = '<p class="eclipse-notice eclipse-success">' . htmlspecialchars(eclipse_lang('settings_saved'), ENT_QUOTES, 'UTF-8') . '</p>';
             } else {
@@ -971,7 +990,9 @@ function eclipse_render_customizer()
             }
         }
     }
-    $o = eclipse_theme_options();
+    // Header rendering may already have cached the pre-POST options.
+    // Always show the persisted state, including after reset/save/history restore.
+    $o = eclipse_theme_options(true);
     $footerData = eclipse_footer_data();
     $customPalettes = eclipse_data_json('eclipse-palettes.json', array());
     $settingsHistory = eclipse_data_json('eclipse-history.json', array());
