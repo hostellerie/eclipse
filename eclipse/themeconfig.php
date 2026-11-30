@@ -14,7 +14,7 @@ return array(
     'content_link_style' => 'hover',
     'spacing'            => 'normal',
     'radius'             => 'medium',
-    'show_left_sidebar'  => false,
+    'show_left_sidebar'  => true,
     'show_right_sidebar' => true,
     'button_style'       => 'solid',
     'menu_style'         => 'floating',
