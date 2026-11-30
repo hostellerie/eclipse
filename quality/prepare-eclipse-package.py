@@ -43,15 +43,15 @@ UPLOAD_ERROR_HELPER = r'''function eclipse_update_upload_error_message($error)
     $error = (int) $error;
     if ($error === UPLOAD_ERR_INI_SIZE) {
         $limit = ini_get('upload_max_filesize');
-        return 'The ZIP exceeds the server upload_max_filesize limit' . ($limit ? ' (' . $limit . ')' : '') . '.';
+        return sprintf(eclipse_lang('zip_ini_limit'), ($limit ? ' (' . $limit . ')' : ''));
     }
-    if ($error === UPLOAD_ERR_FORM_SIZE) return 'The ZIP exceeds the upload limit declared by the form.';
-    if ($error === UPLOAD_ERR_PARTIAL) return 'The ZIP was only partially uploaded. Please try again.';
-    if ($error === UPLOAD_ERR_NO_FILE) return 'No ZIP file was received.';
-    if (defined('UPLOAD_ERR_NO_TMP_DIR') && $error === UPLOAD_ERR_NO_TMP_DIR) return 'The server temporary upload directory is missing.';
-    if (defined('UPLOAD_ERR_CANT_WRITE') && $error === UPLOAD_ERR_CANT_WRITE) return 'The server could not write the uploaded ZIP to disk.';
-    if (defined('UPLOAD_ERR_EXTENSION') && $error === UPLOAD_ERR_EXTENSION) return 'A PHP extension stopped the ZIP upload.';
-    return 'The ZIP upload failed with PHP upload error ' . $error . '.';
+    if ($error === UPLOAD_ERR_FORM_SIZE) return eclipse_lang('zip_form_limit');
+    if ($error === UPLOAD_ERR_PARTIAL) return eclipse_lang('zip_partial');
+    if ($error === UPLOAD_ERR_NO_FILE) return eclipse_lang('zip_no_file');
+    if (defined('UPLOAD_ERR_NO_TMP_DIR') && $error === UPLOAD_ERR_NO_TMP_DIR) return eclipse_lang('zip_no_temp');
+    if (defined('UPLOAD_ERR_CANT_WRITE') && $error === UPLOAD_ERR_CANT_WRITE) return eclipse_lang('zip_cant_write');
+    if (defined('UPLOAD_ERR_EXTENSION') && $error === UPLOAD_ERR_EXTENSION) return eclipse_lang('zip_extension');
+    return sprintf(eclipse_lang('zip_php_error'), $error);
 }
 
 '''
@@ -134,8 +134,8 @@ def prepare():
         fail('Unable to locate Eclipse update functions in functions.php')
 
     updater_body = functions[start:end].rstrip() + '\n'
-    old_upload_check = "if (!is_array($upload) || !isset($upload['error']) || $upload['error'] !== UPLOAD_ERR_OK) return $fail('The ZIP upload failed.');"
-    new_upload_check = "if (!is_array($upload) || !isset($upload['error'])) return $fail('No ZIP upload was received.');\n    if ((int) $upload['error'] !== UPLOAD_ERR_OK) return $fail(eclipse_update_upload_error_message($upload['error']));"
+    old_upload_check = "if (!is_array($upload) || !isset($upload['error']) || $upload['error'] !== UPLOAD_ERR_OK) return $fail(eclipse_lang('zip_failed'));"
+    new_upload_check = "if (!is_array($upload) || !isset($upload['error'])) return $fail(eclipse_lang('zip_no_upload'));\n    if ((int) $upload['error'] !== UPLOAD_ERR_OK) return $fail(eclipse_update_upload_error_message($upload['error']));"
     updater_body = replace_once(updater_body, old_upload_check, new_upload_check, 'generic ZIP upload error handling')
 
     updater_body = replace_once(
@@ -146,70 +146,69 @@ def prepare():
     )
 
     old_install = """    $backup = $backupRoot . DIRECTORY_SEPARATOR . 'eclipse-' . date('Ymd-His');
-    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail('Unable to create the safety backup. No update was applied.'); }
-    if (!eclipse_copy_tree($sourceTheme, $themeDir, 0755, 0644)) { eclipse_remove_tree($job); return $fail('The update copy failed. Restore the latest persistent Eclipse backup.'); }
+    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_backup_failed')); }
+    if (!eclipse_copy_tree($sourceTheme, $themeDir, 0755, 0644)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_copy_failed')); }
 
     $installedError = eclipse_verify_installed_manifest($themeDir);
     if ($installedError !== '') {
         eclipse_remove_tree($job);
-        return $fail($installedError . ' Restore the latest persistent Eclipse backup.');
+        return $fail($installedError . ' ' . eclipse_lang('zip_restore_advice'));
     }
 
     $touchedTemplates = eclipse_touch_installed_templates($themeDir);
 
     eclipse_remove_tree($job);
     $cacheMessage = eclipse_clear_theme_cache()
-        ? ' Geeklog template and generated CSS caches were cleared.'
-        : ' Geeklog template/CSS caches could not be cleared automatically.';
+        ? ' ' . eclipse_lang('zip_cache_cleared')
+        : ' ' . eclipse_lang('zip_cache_failed');
 
     return array(
         'success' => true,
-        'message' => 'Eclipse ' . $newVersion
-            . ' installed successfully and verified at ' . $themeDir . '.'
+        'message' => sprintf(eclipse_lang('zip_installed'), $newVersion, $themeDir)
             . $cacheMessage
             . ($touchedTemplates === false
-                ? ' Template timestamps could not be refreshed.'
-                : ' Refreshed ' . (int) $touchedTemplates . ' template timestamp(s).')
-            . ' PHP OPcache entries were invalidated when supported.'
+                ? ' ' . eclipse_lang('zip_timestamps_failed')
+                : ' ' . sprintf(eclipse_lang('zip_timestamps'), (int) $touchedTemplates))
+            . ' ' . eclipse_lang('zip_opcache')
     );
 """
     new_install = """    $backup = $backupRoot . DIRECTORY_SEPARATOR . 'eclipse-' . date('Ymd-His');
-    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail('Unable to create the safety backup. No update was applied.'); }
+    if (!eclipse_copy_tree($themeDir, $backup, 0750, 0640)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_backup_failed')); }
 
     $themeParent = dirname($themeDir);
-    if (!is_dir($themeParent) || !is_writable($themeParent)) { eclipse_remove_tree($job); return $fail('The layout directory is not writable by PHP.'); }
+    if (!is_dir($themeParent) || !is_writable($themeParent)) { eclipse_remove_tree($job); return $fail(eclipse_lang('update_layout_not_writable')); }
     $switchId = date('Ymd-His') . '-' . substr(sha1(uniqid('', true)), 0, 8);
     $preparedTheme = $themeParent . DIRECTORY_SEPARATOR . '.eclipse-new-' . $switchId;
     $retiredTheme = $themeParent . DIRECTORY_SEPARATOR . '.eclipse-old-' . $switchId;
 
-    if (file_exists($preparedTheme) || file_exists($retiredTheme)) { eclipse_remove_tree($job); return $fail('Unable to prepare a unique Eclipse replacement directory.'); }
+    if (file_exists($preparedTheme) || file_exists($retiredTheme)) { eclipse_remove_tree($job); return $fail(eclipse_lang('zip_unique')); }
     if (!eclipse_copy_tree($sourceTheme, $preparedTheme, 0755, 0644)) {
         eclipse_remove_tree($preparedTheme); eclipse_remove_tree($job);
-        return $fail('Unable to prepare the new Eclipse theme directory. The current theme was not changed.');
+        return $fail(eclipse_lang('zip_prepare_new'));
     }
     $preparedIntegrityError = eclipse_verify_package_manifest($preparedTheme, $newVersion);
     if ($preparedIntegrityError !== '') {
         eclipse_remove_tree($preparedTheme); eclipse_remove_tree($job);
-        return $fail('Prepared Eclipse directory failed integrity verification: ' . $preparedIntegrityError);
+        return $fail(sprintf(eclipse_lang('zip_prepared_integrity'), $preparedIntegrityError));
     }
 
     if (!@rename($themeDir, $retiredTheme)) {
         eclipse_remove_tree($preparedTheme); eclipse_remove_tree($job);
-        return $fail('Unable to move the current Eclipse directory aside. The current theme was not changed.');
+        return $fail(eclipse_lang('zip_move_current'));
     }
     if (!@rename($preparedTheme, $themeDir)) {
         $restored = @rename($retiredTheme, $themeDir);
         eclipse_remove_tree($preparedTheme); eclipse_remove_tree($job);
         return $fail($restored
-            ? 'Unable to activate the new Eclipse directory. The previous theme was restored automatically.'
-            : 'Unable to activate the new Eclipse directory and automatic restoration failed. Restore the latest persistent Eclipse backup.');
+            ? eclipse_lang('zip_activate_restored')
+            : eclipse_lang('zip_activate_failed'));
     }
 
     $installedError = eclipse_verify_installed_manifest($themeDir);
     if ($installedError !== '') {
         eclipse_remove_tree($retiredTheme);
         eclipse_remove_tree($job);
-        return $fail($installedError . ' Restore the latest persistent Eclipse backup.');
+        return $fail($installedError . ' ' . eclipse_lang('zip_restore_advice'));
     }
 
     $touchedTemplates = eclipse_touch_installed_templates($themeDir);
@@ -217,18 +216,17 @@ def prepare():
     eclipse_remove_tree($retiredTheme);
     eclipse_remove_tree($job);
     $cacheMessage = eclipse_clear_theme_cache()
-        ? ' Geeklog template and generated CSS caches were cleared.'
-        : ' Geeklog template/CSS caches could not be cleared automatically.';
+        ? ' ' . eclipse_lang('zip_cache_cleared')
+        : ' ' . eclipse_lang('zip_cache_failed');
 
     return array(
         'success' => true,
-        'message' => 'Eclipse ' . $newVersion
-            . ' installed successfully and verified at ' . $themeDir . '.'
+        'message' => sprintf(eclipse_lang('zip_installed'), $newVersion, $themeDir)
             . $cacheMessage
             . ($touchedTemplates === false
-                ? ' Template timestamps could not be refreshed.'
-                : ' Refreshed ' . (int) $touchedTemplates . ' template timestamp(s).')
-            . ' PHP OPcache entries were invalidated when supported.'
+                ? ' ' . eclipse_lang('zip_timestamps_failed')
+                : ' ' . sprintf(eclipse_lang('zip_timestamps'), (int) $touchedTemplates))
+            . ' ' . eclipse_lang('zip_opcache')
     );
 """
     updater_body = replace_once(updater_body, old_install, new_install, 'exact Eclipse directory replacement')
@@ -268,12 +266,12 @@ def prepare():
     update_replacement = "            if (!empty($result['success']) && eclipse_admin_post_redirect('updated')) return '';\n" + update_message
     functions = replace_once(functions, update_message, update_replacement, 'successful update redirect')
 
-    rollback_old = "                $message = '<p class=\"eclipse-notice eclipse-success\">Theme backup restored and Eclipse theme caches cleared. Reload the page.</p>';\n                eclipse_clear_theme_cache();"
-    rollback_new = "                eclipse_clear_theme_cache();\n                if (eclipse_admin_post_redirect('restored')) return '';\n                $message = '<p class=\"eclipse-notice eclipse-success\">The Eclipse backup was restored successfully. Theme caches were cleared and this page was loaded in a fresh request.</p>';"
+    rollback_old = "                $message = '<p class=\"eclipse-notice eclipse-success\">' . htmlspecialchars(eclipse_lang('rollback_success'), ENT_QUOTES, 'UTF-8') . '</p>';\n                eclipse_clear_theme_cache();"
+    rollback_new = "                eclipse_clear_theme_cache();\n                if (eclipse_admin_post_redirect('restored')) return '';\n                $message = '<p class=\"eclipse-notice eclipse-success\">' . htmlspecialchars(eclipse_lang('restore_success'), ENT_QUOTES, 'UTF-8') . '</p>';"
     functions = replace_once(functions, rollback_old, rollback_new, 'successful rollback redirect')
 
     message_marker = "    $tokenName = defined('CSRF_TOKEN') ? CSRF_TOKEN : 'token';"
-    message_replacement = "    if (isset($_GET['eclipse_update_status'])) {\n        $status = (string) $_GET['eclipse_update_status'];\n        if ($status === 'updated') $message = '<p class=\"eclipse-notice eclipse-success\">Eclipse was updated successfully. Theme caches were cleared and this page was loaded in a fresh request.</p>';\n        elseif ($status === 'restored') $message = '<p class=\"eclipse-notice eclipse-success\">The Eclipse backup was restored successfully. Theme caches were cleared and this page was loaded in a fresh request.</p>';\n    }\n    $tokenName = defined('CSRF_TOKEN') ? CSRF_TOKEN : 'token';"
+    message_replacement = "    if (isset($_GET['eclipse_update_status'])) {\n        $status = (string) $_GET['eclipse_update_status'];\n        if ($status === 'updated') $message = '<p class=\"eclipse-notice eclipse-success\">' . htmlspecialchars(eclipse_lang('update_success'), ENT_QUOTES, 'UTF-8') . '</p>';\n        elseif ($status === 'restored') $message = '<p class=\"eclipse-notice eclipse-success\">' . htmlspecialchars(eclipse_lang('restore_success'), ENT_QUOTES, 'UTF-8') . '</p>';\n    }\n    $tokenName = defined('CSRF_TOKEN') ? CSRF_TOKEN : 'token';"
     functions = replace_once(functions, message_marker, message_replacement, 'post-update status message')
 
     functions_path.write_text(functions, encoding='utf-8')
