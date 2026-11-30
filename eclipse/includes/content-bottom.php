@@ -93,9 +93,8 @@ function eclipse_content_bottom_handle_post($studioHtml)
     if (empty($_POST['eclipse_save']) && empty($_POST['eclipse_reset'])) return;
     if (!is_string($studioHtml) || $studioHtml === '') return;
 
-    $saveOk = strpos($studioHtml, 'Complete Eclipse settings, footer links and palettes saved persistently.') !== false;
-    $resetOk = strpos($studioHtml, 'Saved settings and footer links removed from persistent JSON storage.') !== false;
-    if (!$saveOk && !$resetOk) return;
+    $expected = !empty($_POST['eclipse_reset']) ? 'reset' : 'save';
+    if (!function_exists('eclipse_studio_post_result') || eclipse_studio_post_result() !== $expected) return;
 
     if (!empty($_POST['eclipse_reset'])) {
         eclipse_content_bottom_delete();
