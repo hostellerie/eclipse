@@ -75,7 +75,9 @@ function eclipse_request_path()
 function eclipse_admin_page()
 {
     if (!eclipse_is_admin_request()) return '';
-    $page = basename(eclipse_request_path());
+    $path = rtrim(eclipse_request_path(), '/');
+    $page = basename($path);
+    if ($page === 'admin') return 'index';
     return preg_replace('/[^a-z0-9_-]/', '', preg_replace('/\.php$/', '', $page));
 }
 
@@ -328,7 +330,7 @@ function eclipse_theme_options()
         'color_background' => '#f4f6fb', 'color_surface' => '#ffffff', 'color_text' => '#202431',
         'site_max_width' => '1200px', 'reading_width' => '72ch', 'font_family' => 'humanist',
         'font_size' => '16px', 'content_link_style' => 'hover', 'spacing' => 'normal', 'radius' => 'medium',
-        'show_left_sidebar' => false, 'show_right_sidebar' => true, 'button_style' => 'solid', 'menu_style' => 'floating',
+        'show_left_sidebar' => true, 'show_right_sidebar' => true, 'button_style' => 'solid', 'menu_style' => 'floating',
         'block_style' => 'card', 'header_style' => 'gradient', 'header_density' => 'standard', 'footer_style' => 'dark',
         'color_scheme' => 'light', 'admin_ui_mode' => 'modern', 'admin_navigation_source' => 'both', 'mobile_menu' => true, 'menu_primary' => 'navigation', 'menu_secondary' => '', 'menu_footer' => '', 'editor_hide_sidebars' => true, 'share_facebook' => false, 'share_linkedin' => false, 'share_x' => false,
         'adsense_enabled' => false, 'adsense_client' => '', 'topic_h1_enabled' => false, 'html_lang' => 'auto', 'page_title_mode' => 'title_only', 'sitemap_path' => '', 'show_logo' => false, 'logo' => 'images/logo-mark.svg', 'header_image' => '',
@@ -1058,8 +1060,8 @@ function eclipse_render_customizer()
 function eclipse_admin_studio_source()
 {
     global $_CONF;
-    if (!eclipse_is_admin_request() || !function_exists('SEC_inGroup') || !SEC_inGroup('Root') || empty($_CONF['site_admin_url'])) return '';
-    return '<a class="eclipse-native-studio-link" href="' . htmlspecialchars(rtrim($_CONF['site_admin_url'], '/') . '/index.php#eclipse-theme-studio', ENT_QUOTES, 'UTF-8') . '">Theme Studio</a>';
+    if (!function_exists('SEC_inGroup') || !SEC_inGroup('Root') || empty($_CONF['site_admin_url'])) return '';
+    return '<a class="eclipse-native-studio-link" href="' . htmlspecialchars(rtrim($_CONF['site_admin_url'], '/') . '/index.php#eclipse-theme-studio', ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(eclipse_lang('theme_studio'), ENT_QUOTES, 'UTF-8') . '</a>';
 }
 
 function eclipse_theme_version()
@@ -1320,6 +1322,14 @@ function eclipse_remove_tree($path)
     closedir($handle); @rmdir($path);
 }
 
+function eclipse_sidebar_classes($options, $isAdmin)
+{
+    return array(
+        $isAdmin || !empty($options['show_left_sidebar']) ? 'show-left-sidebar' : 'hide-left-sidebar',
+        $isAdmin || !empty($options['show_right_sidebar']) ? 'show-right-sidebar' : 'hide-right-sidebar'
+    );
+}
+
 function eclipse_theme_classes()
 {
     $o = eclipse_theme_options();
@@ -1335,8 +1345,9 @@ function eclipse_theme_classes()
         $classes[] = str_replace('_', '-', $key) . '-' . $value;
         if ($key === 'menu_style' && $value === 'editorial-dark') $classes[] = 'menu-style-editorial';
     }
-    $classes[] = !empty($o['show_left_sidebar']) ? 'show-left-sidebar' : 'hide-left-sidebar';
-    $classes[] = !empty($o['show_right_sidebar']) ? 'show-right-sidebar' : 'hide-right-sidebar';
+    // Public display preferences must never remove native administration navigation.
+    // The enhanced modern workspace hides native columns only after its navigation exists.
+    $classes = array_merge($classes, eclipse_sidebar_classes($o, eclipse_is_admin_request()));
     $classes[] = !empty($o['editor_hide_sidebars']) ? 'editor-sidebars-hidden' : 'editor-sidebars-visible';
     $classes[] = !empty($o['share_facebook']) ? 'share-facebook-on' : 'share-facebook-off';
     $classes[] = !empty($o['share_linkedin']) ? 'share-linkedin-on' : 'share-linkedin-off';
