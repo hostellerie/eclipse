@@ -92,4 +92,24 @@ foreach (array('settings', 'footer', 'palettes') as $name) {
     checkRestore(eclipse_write_complete_state($invalid) === false, 'malformed ' . $name . ' accepted');
     checkRestore($GLOBALS['store'] === $original, 'malformed ' . $name . ' changed storage');
 }
+// Reset must retain empty overrides so the legacy importer cannot resurrect them.
+$GLOBALS['store'] = $original;
+$GLOBALS['failName'] = '';
+$GLOBALS['failedOnce'] = false;
+checkRestore(eclipse_reset_theme_state() === true, 'default reset failed');
+checkRestore(array_key_exists('eclipse-settings.json', $GLOBALS['store']) && $GLOBALS['store']['eclipse-settings.json'] === array(), 'reset must keep empty settings overrides');
+checkRestore($GLOBALS['store']['eclipse-footer.json'] === array(), 'footer overrides not reset');
+checkRestore($GLOBALS['store']['eclipse-palettes.json'] === $original['eclipse-palettes.json'], 'reset removed named palettes');
+$begin = strpos($source, 'function eclipse_theme_options(');
+$end = strpos($source, 'function eclipse_sanitize_options(', $begin);
+eval(substr($source, $begin, $end - $begin));
+$GLOBALS['store']['eclipse-settings.json'] = array('show_left_sidebar' => false, 'admin_ui_mode' => 'classic');
+checkRestore(eclipse_theme_options()['show_left_sidebar'] === false, 'saved setting not loaded');
+checkRestore(eclipse_reset_theme_state() === true, 'second reset failed');
+$options = eclipse_theme_options(true);
+checkRestore($options['show_left_sidebar'] === true && $options['show_right_sidebar'] === true, 'reset must display both default sidebars in the same request');
+checkRestore($options['admin_ui_mode'] === 'modern', 'reset must display default administration mode');
+checkRestore(eclipse_studio_post_result() === '', 'no action should be recorded by default');
+eclipse_studio_post_result('reset');
+checkRestore(eclipse_studio_post_result() === 'reset', 'reset result must be language independent');
 echo "Eclipse Theme Studio restore transaction tests passed\n";
