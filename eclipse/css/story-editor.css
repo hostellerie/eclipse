@@ -131,3 +131,53 @@ body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory > .eclip
     min-width:0;
     box-sizing:border-box;
 }
+
+/* Standard editor: same editorial sequence and surface treatment as advanced. */
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor>.admin_basic{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:1.25rem;
+}
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor .eclipse-editor-panel{
+    min-width:0;
+}
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor .eclipse-panel-content input[name="title"]{
+    font-size:1.15rem;
+    font-weight:700;
+}
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor .eclipse-editor-panel dl.form_block{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    margin:0!important;
+}
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor .eclipse-panel-content textarea{
+    box-sizing:border-box;
+}
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor>.admin_basic>.eclipse-editor-access,
+body.theme-eclipse.eclipse-story-editor-page .eclipse-simple-story-editor>.admin_basic>.eclipse-editor-actions{
+    margin:0!important;
+    min-width:0;
+}
+body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simple-story-editor .eclipse-panel-seo,
+body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simple-story-editor .eclipse-panel-publish,
+body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simple-story-editor .eclipse-panel-more,
+body.theme-eclipse.eclipse-story-editor-page.eclipse-focus-writing .eclipse-simple-story-editor .eclipse-editor-access{
+    display:none!important;
+}
+
+/* Keep the native post-mode selector directly after the writing areas. */
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode{
+    order:-1;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.5rem 1rem;
+    margin:0 0 1.25rem!important;
+    padding:.8rem 1rem!important;
+    background:var(--eclipse-surface);
+    border:1px solid var(--eclipse-border);
+    border-radius:var(--eclipse-radius);
+}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode[hidden]{display:none!important}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode>dt{padding:0!important;align-self:center}
+body.theme-eclipse.eclipse-story-editor-page #advanced_editor #frmstory>.eclipse-editor-postmode select{max-width:100%}

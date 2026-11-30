@@ -195,6 +195,11 @@ function eclipse_asset_cache_version($type)
 
     $stamp = 0;
     $files = glob(__DIR__ . '/' . $type . '/*.' . $type);
+    // Include the administration stylesheet in the CSS cache key.
+    if ($type === 'css' && is_array($files)) {
+        $adminFiles = glob(__DIR__ . '/css/admin/*.css');
+        if (is_array($adminFiles)) $files = array_merge($files, $adminFiles);
+    }
     if (is_array($files)) {
         foreach ($files as $file) {
             $mtime = @filemtime($file);
@@ -259,6 +264,9 @@ function theme_css_eclipse()
         $cssFiles[] = array('name' => 'eclipse-menu', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/menu.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 315);
         $cssFiles[] = array('name' => 'eclipse-menu-refinements', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/menu-refinements.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 316);
     }
+    // Header density must work with and without the optional Menu plugin,
+    // including Geeklog administration pages. Load after menu overrides.
+    $cssFiles[] = array('name' => 'eclipse-header-density', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/header-density.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 320);
     return $cssFiles;
 }
 
@@ -391,7 +399,7 @@ function eclipse_menu_slot_choices()
 {
     global $_CONF;
 
-    $choices = array('' => '— None —');
+    $choices = array('' => '- None -');
     if (!function_exists('eclipse_menu_plugin_active') || !eclipse_menu_plugin_active()) {
         return $choices;
     }
@@ -451,6 +459,19 @@ function eclipse_storage_prepare()
         }
     }
     return is_writable($root);
+}
+
+// Return actionable guidance without disclosing server filesystem paths.
+function eclipse_storage_diagnostic()
+{
+    $root = eclipse_storage_root();
+    if ($root === '') {
+        return eclipse_lang('storage_path_invalid');
+    }
+    if (!is_dir($root)) {
+        return eclipse_lang('storage_directory_missing');
+    }
+    return eclipse_lang('storage_directory_not_writable');
 }
 
 function eclipse_storage_name($name)
@@ -826,13 +847,8 @@ function eclipse_render_customizer()
         eclipse_custom_css_handle_request();
     }
     $message = '';
-    $language = isset($_CONF['language']) ? strtolower((string) $_CONF['language']) : '';
-    $eclipseArchiveNameError = strpos($language, 'french') === 0
-        ? 'Le nom du fichier ne contient pas le mot « eclipse ».'
-        : 'The file name does not contain the word "eclipse".';
-    $eclipseArchiveHelp = strpos($language, 'french') === 0
-        ? 'Le nom du fichier ZIP doit contenir le mot eclipse.'
-        : 'The ZIP filename must contain the word eclipse.';
+    $eclipseArchiveNameError = eclipse_lang('archive_filename_error');
+    $eclipseArchiveHelp = eclipse_lang('archive_filename_help');
     $tokenName = defined('CSRF_TOKEN') ? CSRF_TOKEN : 'token';
     if (isset($_POST['eclipse_update'])) {
         if (!function_exists('SEC_checkToken') || !SEC_checkToken()) {
@@ -970,6 +986,9 @@ function eclipse_render_customizer()
     $customCssFr = strpos(strtolower((string) eclipse_html_language()), 'fr') === 0;
     $environmentGeeklog = defined('VERSION') ? VERSION : '2.2.2 minimum';
     $environmentDataWritable = eclipse_storage_prepare();
+    if (!$environmentDataWritable) {
+        $message .= '<p class="eclipse-notice eclipse-error" role="alert">' . $h(eclipse_storage_diagnostic()) . '</p>';
+    }
     $environmentHtml = '<dl class="eclipse-environment"><div><dt>Geeklog</dt><dd>' . $h($environmentGeeklog) . '</dd></div><div><dt>PHP</dt><dd>' . $h(PHP_VERSION) . '</dd></div><div><dt>ZIP updates</dt><dd class="' . (class_exists('ZipArchive') ? 'is-ok' : 'is-warning') . '">' . (class_exists('ZipArchive') ? 'Available' : 'ZipArchive missing') . '</dd></div><div><dt>Persistent JSON</dt><dd class="' . ($environmentDataWritable ? 'is-ok' : 'is-warning') . '">' . ($environmentDataWritable ? 'Writable sibling storage' : 'Not writable') . '</dd></div></dl>';
     $select = function ($name, $values) use ($o, $h) {
         $html = '<select name="eclipse[' . $h($name) . ']">';
@@ -977,7 +996,7 @@ function eclipse_render_customizer()
         return $html . '</select>';
     };
     $menuChoices = eclipse_menu_slot_choices();
-    $html = '<section class="eclipse-customizer" id="eclipse-theme-studio" tabindex="-1"><header><div><span class="eclipse-eyebrow">Eclipse ' . htmlspecialchars(eclipse_theme_version(), ENT_QUOTES, 'UTF-8') . '</span><h2>Theme studio</h2><p>Changes are stored as protected JSON outside Geeklog\'s cache directory.</p></div><div class="eclipse-studio-header-actions"><span class="eclipse-preview-mark" aria-hidden="true">&#9680;</span><a href="#eclipse-dashboard-start">Back to dashboard</a></div></header>' . $message;
+    $html = '<section class="eclipse-customizer" id="eclipse-theme-studio" tabindex="-1"><header><div><span class="eclipse-eyebrow">Eclipse ' . htmlspecialchars(eclipse_theme_version(), ENT_QUOTES, 'UTF-8') . ' · ' . $h(eclipse_lang('build_label')) . ' ' . $h(eclipse_theme_build_label()) . '</span><h2>Theme studio</h2><p>Changes are stored as protected JSON outside Geeklog\'s cache directory.</p></div><div class="eclipse-studio-header-actions"><span class="eclipse-preview-mark" aria-hidden="true">&#9680;</span><a href="#eclipse-dashboard-start">Back to dashboard</a></div></header>' . $message;
     $html .= '<nav class="eclipse-studio-tabs" role="tablist" aria-label="Theme Studio sections"><button type="button" role="tab" id="eclipse-tab-design" aria-controls="eclipse-panel-design" aria-selected="' . ($customCssActive ? 'false' : 'true') . '"' . ($customCssActive ? ' tabindex="-1"' : '') . '>Design</button><button type="button" role="tab" id="eclipse-tab-css" aria-controls="eclipse-panel-css" aria-selected="' . ($customCssActive ? 'true' : 'false') . '"' . ($customCssActive ? '' : ' tabindex="-1"') . '>CSS</button><button type="button" role="tab" id="eclipse-tab-updates" aria-controls="eclipse-panel-updates" aria-selected="false" tabindex="-1">Updates</button><button type="button" role="tab" id="eclipse-tab-documentation" aria-controls="eclipse-panel-documentation" aria-selected="false" tabindex="-1">Documentation</button></nav>';
     $html .= '<form method="post" enctype="multipart/form-data" class="eclipse-settings-form" data-eclipse-version="' . $h(eclipse_theme_version()) . '"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><input type="hidden" id="eclipse-portable-palettes" name="eclipse_portable_palettes" value=""><div id="eclipse-panel-design" class="eclipse-studio-panel" role="tabpanel" aria-labelledby="eclipse-tab-design"' . ($customCssActive ? ' hidden' : '') . '>';
     $html .= '<fieldset data-studio-section="palette"><legend>Palette</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="palette">Reset palette</button></div><div class="eclipse-palette-tools"><label><span>Preset palette</span><select id="eclipse-palette-preset"><option value="custom">Custom colors</option><option value="default">Eclipse default</option><option value="vivid-red">Vivid red</option><option value="ocean">Ocean blue</option><option value="forest">Forest green</option><option value="sunset">Warm sunset</option><option value="graphite">Graphite</option>';
@@ -989,9 +1008,13 @@ function eclipse_render_customizer()
     foreach (array('color_primary' => 'Primary', 'color_secondary' => 'Secondary', 'color_link' => 'Links', 'color_background' => 'Page', 'color_surface' => 'Cards', 'color_text' => 'Text') as $key => $label) $html .= '<label><span>' . $label . '</span><input type="color" name="eclipse[' . $key . ']" value="' . $h($o[$key]) . '"></label>';
     $html .= '</div><div class="eclipse-palette-save"><label><span>Palette name</span><input name="eclipse_palette_name" maxlength="50"></label><button type="submit" name="eclipse_palette_save" value="1">Save named palette</button><button type="submit" name="eclipse_palette_delete" value="1">Delete named palette</button></div></fieldset><fieldset data-studio-section="layout"><legend>Layout and type</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="layout">Reset section</button></div><div class="eclipse-field-grid"><label><span>Site width</span><input name="eclipse[site_max_width]" value="' . $h($o['site_max_width']) . '"></label><label><span>Reading width</span><input name="eclipse[reading_width]" value="' . $h($o['reading_width']) . '"></label><label><span>' . $h(eclipse_lang('base_size_px', 'Base size (px)')) . '</span><input type="number" min="14" max="22" step="1" name="eclipse[font_size]" value="' . $h((int) $o['font_size']) . '"></label>';
     $html .= '<label><span>Typography</span>' . $select('font_family', array('system' => 'Modern system', 'serif' => 'Editorial serif', 'humanist' => 'Humanist')) . '</label><label><span>Content links</span>' . $select('content_link_style', array('underline' => 'Always underline', 'hover' => 'Underline on hover', 'none' => 'No underline')) . '</label><label><span>Spacing</span>' . $select('spacing', array('compact' => 'Compact', 'normal' => 'Balanced', 'relaxed' => 'Airy')) . '</label><label><span>' . $h(eclipse_lang('header_height', 'Header height')) . '</span>' . $select('header_density', array('standard' => eclipse_lang('standard', 'Standard'), 'compact' => eclipse_lang('compact', 'Compact'))) . '</label><label><span>Corners</span>' . $select('radius', array('none' => 'Square', 'small' => 'Subtle', 'medium' => 'Rounded', 'large' => 'Very rounded')) . '</label></div></fieldset>';
-    $html .= '<fieldset data-studio-section="appearance"><legend>Appearance</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="appearance">Reset section</button></div><div class="eclipse-field-grid"><label><span>Color mode</span>' . $select('color_scheme', array('auto' => 'System', 'light' => 'Light', 'dark' => 'Dark')) . '</label><label><span>Administration interface</span>' . $select('admin_ui_mode', array('modern' => 'Modern workspace', 'classic' => 'Classic Eclipse')) . '</label><label><span>Admin navigation blocks</span>' . $select('admin_navigation_source', array('left' => 'Left blocks', 'right' => 'Right blocks', 'both' => 'Left and right blocks')) . '</label><label><span>Menu composition</span>' . $select('menu_style', array('floating' => 'Floating glass', 'capsule' => 'Gradient capsule', 'editorial' => 'Editorial line', 'editorial-dark' => eclipse_lang('editorial_line_dark', 'Editorial line - Dark'), 'contrast' => 'Contrast dock')) . '</label><label><span>Primary menu</span>' . $select('menu_primary', $menuChoices) . '</label><label><span>Secondary menu</span>' . $select('menu_secondary', $menuChoices) . '</label><label><span>Footer menu</span>' . $select('menu_footer', $menuChoices) . '</label><label><span>Cards</span>' . $select('block_style', array('card' => 'Elevated', 'bordered' => 'Outlined', 'flat' => 'Flat')) . '</label><label><span>Buttons</span>' . $select('button_style', array('solid' => 'Solid', 'outline' => 'Outline', 'soft' => 'Soft')) . '</label><label><span>Header</span>' . $select('header_style', array('gradient' => 'Aurora gradient', 'solid' => 'Solid', 'minimal' => 'Minimal')) . '</label><label><span>Footer</span>' . $select('footer_style', array('dark' => 'Dark', 'light' => 'Light', 'minimal' => 'Minimal')) . '</label></div></fieldset>';
-    $html .= '<fieldset data-studio-section="brand"><legend>Brand and regions</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="brand">Reset section</button></div><div class="eclipse-field-grid"><label><span>Logo path</span><input name="eclipse[logo]" value="' . $h($o['logo']) . '" placeholder="images/logo.svg"></label><label><span>Header image</span><input name="eclipse[header_image]" value="' . $h($o['header_image']) . '" placeholder="images/header.jpg"></label></div><div class="eclipse-checks">';
-    foreach (array('show_logo' => 'Afficher le logo', 'show_left_sidebar' => 'Left sidebar', 'show_right_sidebar' => 'Right sidebar', 'mobile_menu' => 'Mobile menu', 'editor_hide_sidebars' => 'Hide sidebars in story editor') as $key => $label) $html .= '<label><input type="checkbox" name="eclipse[' . $key . ']" value="1"' . (!empty($o[$key]) ? ' checked' : '') . '> ' . $label . '</label>';
+    $html .= '<fieldset data-studio-section="appearance"><legend>Appearance</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="appearance">Reset section</button></div><div class="eclipse-field-grid"><label><span>Color mode</span>' . $select('color_scheme', array('auto' => 'System', 'light' => 'Light', 'dark' => 'Dark')) . '</label><label><span>Administration interface</span>' . $select('admin_ui_mode', array('modern' => 'Modern workspace', 'classic' => 'Classic Eclipse')) . '</label><label><span>Admin navigation blocks</span>' . $select('admin_navigation_source', array('left' => 'Left blocks', 'right' => 'Right blocks', 'both' => 'Left and right blocks')) . '</label><label><span>Menu composition</span>' . $select('menu_style', array('floating' => 'Floating glass', 'capsule' => 'Gradient capsule', 'editorial' => 'Editorial line', 'editorial-dark' => eclipse_lang('editorial_line_dark', 'Editorial line - Dark'), 'contrast' => 'Contrast dock')) . '</label><label><span>Primary menu</span>' . $select('menu_primary', $menuChoices) . '</label><label><span>Secondary menu</span>' . $select('menu_secondary', $menuChoices) . '</label><label><span>Footer menu</span>' . $select('menu_footer', $menuChoices) . '</label><label><span>Cards</span>' . $select('block_style', array('card' => 'Elevated', 'bordered' => 'Outlined', 'flat' => 'Flat')) . '</label><label><span>Buttons</span>' . $select('button_style', array('solid' => 'Solid', 'outline' => 'Outline', 'soft' => 'Soft')) . '</label><label><span>Header</span>' . $select('header_style', array('gradient' => 'Aurora gradient', 'solid' => 'Solid', 'minimal' => 'Minimal')) . '</label><label><span>Footer</span>' . $select('footer_style', array('dark' => 'Dark', 'light' => 'Light', 'minimal' => 'Minimal')) . '</label></div><div class="eclipse-checks">';
+    foreach (array('mobile_menu' => 'mobile_menu') as $key => $label) $html .= '<label><input type="checkbox" name="eclipse[' . $key . ']" value="1"' . (!empty($o[$key]) ? ' checked' : '') . '> ' . $h(eclipse_lang($label)) . '</label>';
+    $html .= '</div><h3>' . $h(eclipse_lang('sidebars')) . '</h3><div class="eclipse-checks">';
+    foreach (array('show_left_sidebar' => 'left_sidebar', 'show_right_sidebar' => 'right_sidebar', 'editor_hide_sidebars' => 'hide_sidebars_story_editor') as $key => $label) $html .= '<label><input type="checkbox" name="eclipse[' . $key . ']" value="1"' . (!empty($o[$key]) ? ' checked' : '') . '> ' . $h(eclipse_lang($label)) . '</label>';
+    $html .= '</div></fieldset>';
+    $html .= '<fieldset data-studio-section="brand"><legend>' . $h(eclipse_lang('brand_identity')) . '</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="brand">Reset section</button></div><div class="eclipse-field-grid"><label><span>Logo path</span><input name="eclipse[logo]" value="' . $h($o['logo']) . '" placeholder="images/logo.svg"></label><label><span>Header image</span><input name="eclipse[header_image]" value="' . $h($o['header_image']) . '" placeholder="images/header.jpg"></label></div><div class="eclipse-checks">';
+    foreach (array('show_logo' => 'show_logo') as $key => $label) $html .= '<label><input type="checkbox" name="eclipse[' . $key . ']" value="1"' . (!empty($o[$key]) ? ' checked' : '') . '> ' . $h(eclipse_lang($label)) . '</label>';
     $html .= '</div></fieldset><fieldset data-studio-section="social" class="eclipse-social-sharing"><legend>Social sharing</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="social">Reset section</button></div><p class="eclipse-section-intro">Choose the share links displayed on full article pages. No third-party script or request is loaded before a visitor clicks a link.</p><div class="eclipse-checks">';
     foreach (array('share_facebook' => 'Facebook', 'share_linkedin' => 'LinkedIn', 'share_x' => 'X') as $key => $label) $html .= '<label><input type="checkbox" name="eclipse[' . $key . ']" value="1"' . (!empty($o[$key]) ? ' checked' : '') . '> ' . $label . '</label>';
     $html .= '</div></fieldset><fieldset data-studio-section="integrations"><legend>SEO and integrations</legend><div class="eclipse-section-heading"><button type="button" class="eclipse-section-reset" data-reset-section="integrations">Reset section</button></div><p class="eclipse-section-intro">Leave Sitemap path empty to use Geeklog <code>sitemap_file</code>. Use <code>auto</code> for the active Geeklog language. Public SEO metadata and advertising are omitted from administration pages.</p><div class="eclipse-field-grid"><label><span>Page title format</span>' . $select('page_title_mode', array('title_only' => eclipse_lang('page_title_only'), 'title_and_site' => eclipse_lang('page_title_and_site'))) . '</label><label><span>HTML language</span><input name="eclipse[html_lang]" value="' . $h($o['html_lang']) . '" placeholder="auto or fr-FR" pattern="auto|[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*"></label><label><span>Sitemap URL or relative path</span><input name="eclipse[sitemap_path]" value="' . $h($o['sitemap_path']) . '" placeholder="sitemap.xml"></label><label><span>Google AdSense client</span><input name="eclipse[adsense_client]" value="' . $h($o['adsense_client']) . '" placeholder="ca-pub-0000000000000000" pattern="ca-pub-[0-9]{10,20}"></label></div><div class="eclipse-checks">';
@@ -1017,7 +1040,14 @@ function eclipse_render_customizer()
     $customCssConfirm = $customCssFr ? 'Vider tout le CSS personnalisé ?' : 'Clear all Custom CSS?';
     $customCssAction = !empty($_CONF['site_admin_url']) ? rtrim((string) $_CONF['site_admin_url'], '/') . '/index.php#eclipse-theme-studio' : '#eclipse-theme-studio';
     $html .= '<section id="eclipse-panel-css" class="eclipse-studio-panel eclipse-custom-css-panel" role="tabpanel" aria-labelledby="eclipse-tab-css"' . ($customCssActive ? '' : ' hidden') . '><form method="post" action="' . $h($customCssAction) . '" class="eclipse-custom-css-form"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><header><span class="eclipse-eyebrow">' . $h($customCssEyebrow) . '</span><h3>' . $h($customCssTitle) . '</h3><p>' . $h($customCssIntro) . '</p></header>' . $customCssNoticeHtml . '<label class="eclipse-custom-css-editor"><span>' . $h($customCssLabel) . '</span><textarea name="eclipse_custom_css" id="eclipse-custom-css-editor" rows="22" maxlength="65536" spellcheck="false" aria-describedby="eclipse-custom-css-help">' . $h($customCss) . '</textarea></label><p id="eclipse-custom-css-help" class="eclipse-section-intro">' . $customCssHelp . '</p><div class="eclipse-custom-css-actions"><button type="submit" name="eclipse_custom_css_clear" value="1" class="eclipse-reset" onclick="return window.confirm(&quot;' . $h($customCssConfirm) . '&quot;);">' . $h($customCssClear) . '</button><button type="submit" name="eclipse_custom_css_save" value="1">' . $h($customCssSave) . '</button></div></form></section>';
-    $html .= '<section id="eclipse-panel-updates" class="eclipse-studio-panel" role="tabpanel" aria-labelledby="eclipse-tab-updates" hidden><div class="eclipse-updater"><div><span class="eclipse-eyebrow">Local update</span><h3>Install an Eclipse archive</h3><p>Select a versioned ZIP from your computer. A backup is created before files are replaced, then the Geeklog template and generated CSS caches are cleared automatically.</p></div><form method="post" enctype="multipart/form-data"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><label><span>Archive ZIP</span><input type="file" id="eclipse-update-archive" name="eclipse_archive" accept=".zip,application/zip" data-filename-error="' . $h($eclipseArchiveNameError) . '" aria-describedby="eclipse-update-archive-help" required><small id="eclipse-update-archive-help">' . $h($eclipseArchiveHelp) . '</small></label><button type="submit" name="eclipse_update" value="1">Install update</button></form></div></section>';
+    // The packaged updater atomically replaces the theme directory in layout/.
+    $layoutDirectory = dirname(__DIR__);
+    $layoutWritable = is_dir($layoutDirectory) && is_writable($layoutDirectory);
+    $layoutRequirement = '<p>' . $h(eclipse_lang('update_layout_requirement')) . '</p>';
+    if (!$layoutWritable) {
+        $layoutRequirement .= '<p class="eclipse-notice eclipse-error" role="alert">' . $h(eclipse_lang('update_layout_not_writable')) . '</p>';
+    }
+    $html .= '<section id="eclipse-panel-updates" class="eclipse-studio-panel" role="tabpanel" aria-labelledby="eclipse-tab-updates" hidden><div class="eclipse-updater"><div><span class="eclipse-eyebrow">Local update</span><h3>Install an Eclipse archive</h3><p>Select a versioned ZIP from your computer. A backup is created before files are replaced, then the Geeklog template and generated CSS caches are cleared automatically.</p>' . $layoutRequirement . '</div><form method="post" enctype="multipart/form-data"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><label><span>Archive ZIP</span><input type="file" id="eclipse-update-archive" name="eclipse_archive" accept=".zip,application/zip" data-filename-error="' . $h($eclipseArchiveNameError) . '" aria-describedby="eclipse-update-archive-help" required><small id="eclipse-update-archive-help">' . $h($eclipseArchiveHelp) . '</small></label><button type="submit" name="eclipse_update" value="1">Install update</button></form></div></section>';
     $html .= '<section id="eclipse-panel-documentation" class="eclipse-studio-panel eclipse-studio-documentation" role="tabpanel" aria-labelledby="eclipse-tab-documentation" hidden><header><span class="eclipse-eyebrow">Guide for Eclipse ' . $h(eclipse_theme_version()) . '</span><h3>Discover Theme Studio</h3><p>Use this short guide to configure the theme safely and understand where your choices are stored.</p>' . $environmentHtml . '</header><ol class="eclipse-onboarding"><li><b>Choose a palette</b><span>Start with a preset, then adjust individual colors. Check the contrast badges before saving.</span></li><li><b>Set layout and typography</b><span>Choose the reading width, spacing and type family that suit your content.</span></li><li><b>Review appearance and regions</b><span>Configure navigation, cards, buttons, header, footer and sidebars.</span></li><li><b>Check the public site</b><span>Save your choices, then check the real site on desktop and mobile.</span></li><li><b>Save and verify</b><span>Apply the settings, then check public and administration pages. Eclipse clears only its theme caches automatically.</span></li></ol><div class="eclipse-documentation-sections"><details open><summary>Palette feedback, drafts and saving</summary><p>Palette color feedback updates immediately. Changes are not applied site-wide until <b>Save Eclipse settings</b> is used. A successful save clears only Eclipse template and generated CSS cache entries. <b>Cancel preview</b> returns the form to its initial values.</p></details><details><summary>Palettes and accessibility</summary><p>Contrast badges report text and interface-color ratios. Prefer AA or AAA results. Warning and destructive-action colors remain protected from palette presets to avoid ambiguous buttons.</p></details><details><summary>Import, export and history</summary><p>The versioned export contains settings, footer links and named palettes. Legacy flat settings exports remain accepted. An import is only a local draft until <b>Save complete Eclipse state</b> is pressed. Up to twenty complete snapshots are retained, and a safety snapshot is created before restoration.</p></details><details><summary>Updates and rollback</summary><p>The Updates tab accepts a versioned Eclipse ZIP selected from your computer. The installer validates its contents, creates a backup and clears only Eclipse theme caches after replacement. Use Restore a theme backup if a deployment must be reversed.</p></details><details><summary>Storage, migration and permissions</summary><p>Settings, footer links, palettes and history are protected JSON documents in a sibling directory derived from <code>path_data</code>, outside Geeklog\'s cache-cleaning scope. Existing RC56-RC58 records in <code>vars</code> and older JSON files under <code>path_data</code> are copied automatically without deleting their source. Writes use locks, a validated temporary file, atomic replacement and a <code>.bak</code> recovery copy. Theme ZIP backups remain under Geeklog\'s private <code>backups/eclipse</code> directory.</p></details><details><summary>Eclipse Admin UI</summary><p>On Command &amp; Control, Modern workspace derives Core, Plugins, Tools and Users directly from Geeklog\'s permission-filtered dashboard groups and adds the existing Theme Studio link. The main area shows useful attention links, authorized quick actions and bounded recent-content panels; optional panels disappear when the feature or required right is unavailable. Other administration pages use native administrative blocks as a fallback.</p></details><details><summary>Troubleshooting</summary><ul><li>If styling appears unchanged after a manual upload, clear Geeklog\'s resource and template caches once, then force-reload the browser.</li><li>If an archive is refused, verify that it contains a single <code>eclipse/</code> directory and only supported file types.</li><li>If settings cannot be saved, verify that PHP can write to the sibling <code>{path_data}-eclipse/</code> directory.</li><li>Use the backup browser to return to the previous theme files after a failed update.</li></ul></details></div></section></section>';
     $html .= '<section id="eclipse-backup-browser" class="eclipse-backup-browser"><div><span class="eclipse-eyebrow">Rollback</span><h3>Restore a theme backup</h3><p>The current theme is backed up again before restoration.</p></div><form method="post"><input type="hidden" name="' . $h($tokenName) . '" value="' . $h($token) . '"><label><span>Available backup</span><select name="eclipse_backup_name" required><option value="">Select a backup</option>';
     foreach ($themeBackups as $backupName) $html .= '<option value="' . $h($backupName) . '">' . $h($backupName) . '</option>';
@@ -1039,6 +1069,25 @@ function eclipse_theme_version()
     $ini = @parse_ini_file(__DIR__ . '/theme.ini', true);
     $version = isset($ini['theme']['version']) ? $ini['theme']['version'] : 'unknown';
     return $version;
+}
+
+// Build metadata is generated inside the installable archive, before its manifest.
+function eclipse_theme_build_label()
+{
+    $path = __DIR__ . '/BUILD.json';
+    $raw = is_readable($path) ? @file_get_contents($path, false, null, 0, 4096) : false;
+    $info = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($info) || !isset($info['built_at'])
+        || !is_string($info['built_at'])
+        || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/D', $info['built_at'])) {
+        return eclipse_lang('build_unknown');
+    }
+    $label = $info['built_at'];
+    if (isset($info['commit']) && is_string($info['commit'])
+        && preg_match('/^[0-9a-f]{40}$/D', $info['commit'])) {
+        $label .= ' · ' . substr($info['commit'], 0, 12);
+    }
+    return $label;
 }
 
 function eclipse_install_uploaded_update($upload)

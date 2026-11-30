@@ -1,26 +1,65 @@
 (function () {
     'use strict';
-    var translations = {
-        en: {
-            deleteConfirm: 'Delete this?', sendConfirm: 'Send this?', articleDetails: 'Article details', articleTitle: 'Article title', articleContent: 'Article content',
-            identity: 'Title and classification', publish: 'Publishing', seo: 'Search and identifiers', seoOverview: 'SEO overview', more: 'Additional options', access: 'Access and permissions',
-            draftFound: 'A newer local draft is available in this browser.', restoreDraft: 'Restore draft', discardDraft: 'Discard', autosaved: 'Local draft saved', focusMode: 'Focus mode', exitFocus: 'Exit focus mode', shareArticle: 'Share this article', shareOn: 'Share on'
-        },
-        fr: {
-            deleteConfirm: 'Supprimer cet élément ?', sendConfirm: 'Envoyer cet élément ?', articleDetails: 'Détails de l’article', articleTitle: 'Titre de l’article', articleContent: 'Contenu de l’article',
-            identity: 'Titre et classement', publish: 'Publication', seo: 'Référencement et identifiants', seoOverview: 'Vue d’ensemble SEO', more: 'Options complémentaires', access: 'Accès et permissions',
-            draftFound: 'Un brouillon local plus recent est disponible dans ce navigateur.', restoreDraft: 'Restaurer', discardDraft: 'Ignorer', autosaved: 'Brouillon local enregistre', focusMode: 'Mode redaction', exitFocus: 'Quitter le mode redaction', shareArticle: 'Partager cet article', shareOn: 'Partager sur'
-        }
+    var translationKeys = {
+        deleteConfirm: 'delete_confirm', sendConfirm: 'send_confirm', articleDetails: 'article_details',
+        articleTitle: 'article_title', articleContent: 'article_content', identity: 'editor_identity',
+        publish: 'editor_publish', seo: 'editor_seo', seoOverview: 'seo_overview',
+        more: 'editor_more', access: 'editor_access', draftFound: 'draft_found',
+        restoreDraft: 'restore_draft', discardDraft: 'discard_draft', autosaved: 'autosaved',
+        focusMode: 'focus_mode', exitFocus: 'exit_focus_mode',
+        shareArticle: 'share_article', shareOn: 'share_on'
     };
-    function interfaceLanguage(context) {
-        if (window.geeklog && geeklog.lang && /^fr\b/i.test(geeklog.lang.iso639Code || '')) return 'fr';
-        if (window.geeklog && geeklog.lang && /^en\b/i.test(geeklog.lang.iso639Code || '')) return 'en';
-        var text = context ? context.textContent || '' : '';
-        if (/\b(titre|auteur|contenu|rubrique|enregistrer|aperçu)\b/i.test(text)) return 'fr';
-        if (/\b(title|author|content|topic|save|preview)\b/i.test(text)) return 'en';
-        return /^fr\b/i.test(document.documentElement.lang || '') ? 'fr' : 'en';
+    var englishFallback = {
+        "delete_confirm": "Delete this?",
+        "send_confirm": "Send this?",
+        "article_details": "Article details",
+        "article_title": "Article title",
+        "article_content": "Article content",
+        "editor_identity": "Title and classification",
+        "editor_publish": "Publishing",
+        "editor_seo": "Search and identifiers",
+        "seo_overview": "SEO overview",
+        "editor_more": "Additional options",
+        "editor_access": "Access and permissions",
+        "draft_found": "A newer local draft is available in this browser.",
+        "restore_draft": "Restore draft",
+        "discard_draft": "Discard",
+        "autosaved": "Local draft saved",
+        "focus_mode": "Focus mode",
+        "exit_focus_mode": "Exit focus mode",
+        "share_article": "Share this article",
+        "share_on": "Share on"
+    };
+    function strings() {
+        var dictionary = window.ECLIPSE_LANG || {};
+        var output = {};
+        Object.keys(translationKeys).forEach(function (key) {
+            var name = translationKeys[key];
+            output[key] = dictionary[name] || englishFallback[name];
+        });
+        return output;
     }
-    function strings(context) { return translations[interfaceLanguage(context)]; }
+    function loadEditorialTranslations() {
+        var dictionary = window.ECLIPSE_LANG || {};
+        if (Object.keys(translationKeys).every(function (key) {
+            return typeof dictionary[translationKeys[key]] === 'string' && dictionary[translationKeys[key]];
+        })) return Promise.resolve();
+        var script = document.querySelector('script[src*="/js/theme.js"]');
+        if (!script || typeof window.fetch !== 'function') return Promise.resolve();
+        var language = (window.geeklog && window.geeklog.lang && window.geeklog.lang.iso639Code)
+            || document.documentElement.lang || 'en';
+        language = language.toLowerCase().split(/[-_]/)[0];
+        if (!/^[a-z]{2,3}$/.test(language)) language = 'en';
+        var url = new URL('../language/' + language + '.json', script.src);
+        var version = new URL(script.src).searchParams.get('v');
+        if (version) url.searchParams.set('v', version);
+        return window.fetch(url.toString(), { credentials: 'same-origin' }).then(function (response) {
+            if (!response.ok) throw new Error('Translation file unavailable');
+            return response.json();
+        }).then(function (fallback) {
+            window.ECLIPSE_LANG = Object.assign({}, fallback, window.ECLIPSE_LANG || {});
+        }).catch(function () {});
+    }
     if (/(?:^|\/)admin(?:\/|$)/.test(window.location.pathname)) {
         document.body.classList.add('eclipse-admin-page');
     }
@@ -223,7 +262,7 @@
         function contrastBadge(label, first, second) {
             var ratio = contrast(first, second);
             var level = ratio >= 7 ? 'AAA' : ratio >= 4.5 ? 'AA' : 'Fail';
-            return '<span class="eclipse-contrast-badge eclipse-contrast-' + level.toLowerCase() + '"><b>' + label + '</b><em>' + ratio.toFixed(2) + ':1 · ' + level + '</em></span>';
+            return '<span class="eclipse-contrast-badge eclipse-contrast-' + level.toLowerCase() + '"><b>' + label + '</b><em>' + ratio.toFixed(2) + ':1 \u00b7 ' + level + '</em></span>';
         }
         function updateContrast(colors) {
             if (!contrastReport) return;
@@ -452,7 +491,7 @@
 
     function setupSeoAssistant(form) {
         var assistant = form.querySelector('[data-eclipse-seo-assistant]'); if (!assistant) return;
-        var title = form.querySelector('input[name="page_title"],input[name="title"]');
+        var title = form.querySelector('input[name="page_title"]') || form.querySelector('input[name="title"]');
         var storyTitle = form.querySelector('input[name="title"]');
         var slug = form.querySelector('input[name="sid"]');
         var description = form.querySelector('textarea[name="meta_description"]');
@@ -474,8 +513,8 @@
             if (previewTitle) previewTitle.textContent = effectiveTitle || 'Article title';
             if (previewUrl) previewUrl.textContent = base + '/article.php/' + (slugValue || 'article-slug');
             if (previewDescription) previewDescription.textContent = descriptionValue || text(content.map(function (field) { return field.value; }).join(' ')).slice(0, 160) || 'The search description will appear here.';
-            check('title', effectiveTitle.length >= 30 && effectiveTitle.length <= 60, 'Title: ' + effectiveTitle.length + ' characters (recommended 30–60)' + (withSite && siteName ? '; includes separator and site name (' + (siteName.length + 3) + ' characters).' : '.'));
-            check('description', descriptionValue.length >= 120 && descriptionValue.length <= 160, descriptionValue ? 'Meta description: ' + descriptionValue.length + ' characters (recommended 120–160).' : 'Meta description: missing; the preview currently uses an automatic content excerpt.');
+            check('title', effectiveTitle.length >= 30 && effectiveTitle.length <= 60, 'Title: ' + effectiveTitle.length + ' characters (recommended 30\u201360)' + (withSite && siteName ? '; includes separator and site name (' + (siteName.length + 3) + ' characters).' : '.'));
+            check('description', descriptionValue.length >= 120 && descriptionValue.length <= 160, descriptionValue ? 'Meta description: ' + descriptionValue.length + ' characters (recommended 120\u2013160).' : 'Meta description: missing; the preview currently uses an automatic content excerpt.');
             check('slug', /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugValue), 'Slug: ' + (slugValue ? 'format ' + (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugValue) ? 'ready; uniqueness is verified when saving.' : 'should use lowercase words and hyphens.') : 'missing.'));
             check('content', words >= 300, 'Content: approximately ' + words + ' words' + (words >= 300 ? '.' : ' (300 or more recommended for substantial articles).'));
         }
@@ -512,14 +551,14 @@
             dirty = true;
         }
         var tools = document.createElement('div'); tools.className = 'eclipse-editor-safety';
-        var status = document.createElement('span'); status.className = 'eclipse-autosave-status'; status.setAttribute('role','status'); status.textContent = labels.autosaved + ': —';
+        var status = document.createElement('span'); status.className = 'eclipse-autosave-status'; status.setAttribute('role','status'); status.textContent = labels.autosaved + ': \u2014';
         var focus = document.createElement('button'); focus.type = 'button'; focus.className = 'eclipse-focus-toggle'; focus.textContent = labels.focusMode; focus.setAttribute('aria-pressed','false');
         focus.addEventListener('click', function () { var active = document.body.classList.toggle('eclipse-focus-writing'); focus.textContent = active ? labels.exitFocus : labels.focusMode; focus.setAttribute('aria-pressed', active ? 'true' : 'false'); });
         tools.appendChild(status); tools.appendChild(focus); form.insertBefore(tools, form.firstChild);
         function saveDraft() {
             if (!dirty) return;
             var values = snapshot(), serialized = signature(values); if (serialized === lastSaved) return;
-            try { localStorage.setItem(storageKey, JSON.stringify({ savedAt:Date.now(), values:values })); lastSaved = serialized; status.textContent = labels.autosaved + ' · ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+            try { localStorage.setItem(storageKey, JSON.stringify({ savedAt:Date.now(), values:values })); lastSaved = serialized; status.textContent = labels.autosaved + ' \u00b7 ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
             catch (error) { status.textContent = 'Local autosave unavailable'; }
         }
         var initial = signature(snapshot()); lastObserved = initial;
@@ -679,12 +718,26 @@
                 editor.setAttribute('data-eclipse-heading', labels.articleContent);
                 if (advancedBasic && !form.classList.contains('eclipse-native-story-editor')) form.insertBefore(editor, advancedBasic);
             });
+            // One native post-mode selector, shared by both writing canvases.
+            // Keep its ID and onchange handler so Geeklog can switch editors.
+            var modeList = null;
+            var postMode = advancedBasic && advancedBasic.querySelector('select[name="postmode"]');
+            var modeDefinition = postMode && postMode.closest('dd');
+            var modeTerm = modeDefinition && modeDefinition.previousElementSibling;
+            if (modeTerm && modeTerm.tagName === 'DT' && editorCanvases.length) {
+                modeList = document.createElement('dl');
+                modeList.className = 'form_block eclipse-editor-postmode';
+                modeList.appendChild(modeTerm);
+                modeList.appendChild(modeDefinition);
+                form.insertBefore(modeList, advancedBasic);
+            }
             function syncAdvancedOverview() {
                 var editorActive = editorCanvases.some(function (editor) {
                     return !editor.hidden && window.getComputedStyle(editor).display !== 'none';
                 });
                 form.classList.toggle('eclipse-editor-context-hidden', !editorActive);
                 if (advancedBasic) advancedBasic.hidden = !editorActive;
+                if (modeList) modeList.hidden = !editorActive;
             }
             editorCanvases.forEach(function (editor) {
                 new MutationObserver(syncAdvancedOverview).observe(editor, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
@@ -703,27 +756,69 @@
         if (!basic || !source || !document.getElementById('admin-storyeditor-title')) return;
         form.classList.add('eclipse-simple-story-editor');
 
-        function moveFieldAfter(selector, anchorSelector) {
-            var control = source.querySelector(selector);
-            var anchor = source.querySelector(anchorSelector);
-            if (!control || !anchor) return;
-            var definition = control.closest('dd');
-            var term = definition ? definition.previousElementSibling : null;
-            while (term && term.tagName !== 'DT') term = term.previousElementSibling;
-            var anchorDefinition = anchor.closest('dd');
-            if (!definition || !term || !anchorDefinition) return;
-            var reference = anchorDefinition.nextSibling;
-            source.insertBefore(term, reference);
-            source.insertBefore(definition, reference);
-            var description = definition.nextElementSibling;
-            while (description && description.tagName === 'DD' && description.classList.contains('description')) {
-                var current = description;
-                description = description.nextElementSibling;
-                source.insertBefore(current, reference);
-            }
+        // Keep the native controls, labels, descriptions and event handlers intact.
+        // Each DT and all of its following DDs belong to the same field.
+        function makePanel(className, heading) {
+            var panel = document.createElement('section');
+            panel.className = 'eclipse-editor-panel ' + className;
+            var title = document.createElement('h2');
+            title.textContent = heading;
+            panel.appendChild(title);
+            var list = document.createElement('dl');
+            list.className = 'form_block';
+            panel.appendChild(list);
+            return { node: panel, list: list };
         }
 
-        moveFieldAfter('#admin-storyeditor-page_title', '#admin-storyeditor-sid');
+        function moveField(selector, list) {
+            var control = source.querySelector(selector);
+            var definition = control && control.closest('dd');
+            if (!definition && control && control.closest('dt')) definition = control.closest('dt').nextElementSibling;
+            if (!definition || definition.parentNode !== source) return;
+            var term = definition.previousElementSibling;
+            while (term && term.tagName === 'DD') term = term.previousElementSibling;
+            if (!term || term.tagName !== 'DT') return;
+            var group = [term];
+            var next = term.nextElementSibling;
+            while (next && next.tagName === 'DD') {
+                group.push(next);
+                next = next.nextElementSibling;
+            }
+            group.forEach(function (node) { list.appendChild(node); });
+        }
+
+        var content = makePanel('eclipse-panel-content', labels.articleContent);
+        var seo = makePanel('eclipse-panel-seo', labels.seo);
+        var publish = makePanel('eclipse-panel-publish', labels.publish);
+        ['[name="title"]', '[name="introtext"]', '[name="bodytext"]', '[name="postmode"]'].forEach(function (selector) {
+            moveField(selector, content.list);
+        });
+        ['[name="sid"]', '[name="page_title"]', '[name="meta_description"]', '[name="meta_keywords"]'].forEach(function (selector) {
+            moveField(selector, seo.list);
+        });
+        // Topic selectors vary across Geeklog releases; locate the native label
+        // as a fallback without relying on translated text.
+        ['[name="publish_month"]', '#tid, [name="tid"], [name="tid[]"], label[for="tid"]', '[name="show_topic_icon"]', '[name="draft_flag"]', '[name="frontpage"]', '[name="archiveflag"]', '[name="expire_month"]'].forEach(function (selector) {
+            moveField(selector, publish.list);
+        });
+        [content, seo, publish].forEach(function (panel) {
+            if (panel.list.children.length) basic.insertBefore(panel.node, source);
+        });
+
+        // Unrecognized or release-specific settings remain in the original list.
+        var more = makePanel('eclipse-panel-more', labels.more);
+        basic.insertBefore(more.node, source);
+        more.node.replaceChild(source, more.list);
+
+        if (seo.list.children.length) {
+            var assistant = document.createElement('div');
+            assistant.className = 'eclipse-seo-assistant';
+            assistant.setAttribute('data-eclipse-seo-assistant', 'true');
+            assistant.innerHTML = '<h3></h3><div class="eclipse-search-preview"><strong data-seo-preview-title></strong><span data-seo-preview-url></span><p data-seo-preview-description></p></div><ul><li data-seo-check="title"></li><li data-seo-check="description"></li><li data-seo-check="slug"></li><li data-seo-check="content"></li></ul>';
+            assistant.querySelector('h3').textContent = labels.seoOverview;
+            seo.node.appendChild(assistant);
+            setupSeoAssistant(form);
+        }
 
         var access = basic.querySelector(':scope > fieldset');
         if (access) access.classList.add('eclipse-editor-access');
@@ -793,9 +888,9 @@
         var backdrop=document.createElement('button');backdrop.type='button';backdrop.className='eclipse-command-backdrop';backdrop.setAttribute('aria-label','Close command palette');
         var dialog=document.createElement('section');dialog.className='eclipse-command-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','eclipse-command-title');
         var title=document.createElement('h2');title.id='eclipse-command-title';title.textContent='Administration commands';
-        var input=document.createElement('input');input.type='search';input.id='eclipse-command-search';input.className='eclipse-command-search';input.placeholder='Search commands…';input.setAttribute('aria-label','Search administration commands');input.setAttribute('autocomplete','off');
+        var input=document.createElement('input');input.type='search';input.id='eclipse-command-search';input.className='eclipse-command-search';input.placeholder='Search commands\u2026';input.setAttribute('aria-label','Search administration commands');input.setAttribute('autocomplete','off');
         var results=document.createElement('ul');results.className='eclipse-command-results';results.setAttribute('role','listbox');
-        var help=document.createElement('p');help.className='eclipse-command-help';help.textContent='↑ ↓ Navigate · Enter Open · Esc Close';
+        var help=document.createElement('p');help.className='eclipse-command-help';help.textContent='\u2191 \u2193 Navigate \u00b7 Enter Open \u00b7 Esc Close';
         dialog.appendChild(title);dialog.appendChild(input);dialog.appendChild(results);dialog.appendChild(help);palette.appendChild(backdrop);palette.appendChild(dialog);document.body.appendChild(palette);
         var visible=[];var active=0;var previousFocus=null;
         function selectResult(index){active=index;Array.prototype.forEach.call(results.querySelectorAll('[role="option"]'),function(item,itemIndex){item.setAttribute('aria-selected',itemIndex===active?'true':'false');});}
@@ -815,6 +910,9 @@
         if (document.body.classList.contains('eclipse-admin-page') && !document.body.classList.contains('admin-ui-mode-modern')) return;
         setupAdminDashboard(); setupAdminCommandPalette(); setupAdminLists(); enhanceStoryEditor();
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupEditorialAdministration, { once: true });
-    else setupEditorialAdministration();
+    function startEditorialAdministration() {
+        loadEditorialTranslations().then(setupEditorialAdministration);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startEditorialAdministration, { once: true });
+    else startEditorialAdministration();
 }());
