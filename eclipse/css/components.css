@@ -116,6 +116,30 @@ body.theme-eclipse a.uk-button.uk-button-primary:focus {
 }
 
 
+/* Shared editorial heading scale: article introductions, article bodies and static pages.
+ * Exclude theme block titles, article titles and every administration screen. */
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) :is(h2,h3,h4,h5,h6):not(.block-title,.story_title){
+    color:var(--eclipse-text);
+    font-weight:750;
+    line-height:1.35;
+    text-wrap:balance;
+    overflow-wrap:anywhere;
+    max-width:none;
+}
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) h2:not(.block-title,.story_title){
+    margin-block:2rem 1rem;
+    padding:.65rem .85rem;
+    border-inline-start:4px solid var(--eclipse-primary);
+    border-start-end-radius:.45rem;
+    border-end-end-radius:.45rem;
+    background:color-mix(in srgb,var(--eclipse-primary) 7%,var(--eclipse-surface));
+    font-size:clamp(1.15rem,1.8vw,1.42rem);
+}
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) h3:not(.block-title,.story_title){font-size:1.1rem;margin-block:1.5rem .7rem}
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) h4:not(.block-title,.story_title){font-size:1.05rem;margin-block:1.25rem .6rem}
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) h5:not(.block-title,.story_title){font-size:1rem;margin-block:1.1rem .5rem}
+body.theme-eclipse:not(.eclipse-admin-page) :is(.story_introtext,.story_bodytext,.eclipse-staticpage-content) h6:not(.block-title,.story_title){font-size:.95rem;margin-block:1rem .5rem}
+
 /* Distinguish page-level headings from section headings in public content. */
 body.theme-eclipse:not(.eclipse-admin-page) #centerblocks h1 {
     font-size:clamp(1.8rem,2.6vw,2.35rem);
