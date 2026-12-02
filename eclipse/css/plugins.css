@@ -28,8 +28,6 @@ body.eclipse-admin-page .allowed_autotags .gl-tooltip>span.custom.info>em{displa
 /* Shared readable layout for all public Static Pages. */
 .eclipse-staticpage-content{width:100%;max-width:none;margin:0 auto;padding:clamp(1.25rem,3vw,3rem);border:1px solid var(--eclipse-border);border-radius:1rem;background:var(--eclipse-surface);box-shadow:0 9px 35px rgba(23,32,49,.06);font-size:clamp(1rem,.22vw + .97rem,1.09rem);line-height:1.75}
 .eclipse-staticpage-content>h1:first-child{font-size:clamp(1.65rem,3vw,2.45rem);letter-spacing:-.025em;line-height:1.2;margin:0 0 1.2rem;color:var(--eclipse-text)}
-.eclipse-staticpage-content h2{margin:2rem 0 1rem;padding:.65rem .85rem;border-inline-start:4px solid var(--eclipse-primary);border-radius:0 .45rem .45rem 0;background:color-mix(in srgb,var(--eclipse-primary) 7%,var(--eclipse-surface));font-size:clamp(1.15rem,1.8vw,1.42rem);line-height:1.35}
-.eclipse-staticpage-content h3{font-size:1.15em;margin:1.5rem 0 .7rem}
 .eclipse-staticpage-content p{margin:0 0 1rem}
 .eclipse-staticpage-content :is(ul,ol){margin:1rem 0 1.4rem;padding:1rem 1.25rem 1rem 2.6rem;border:1px solid var(--eclipse-border);border-radius:.75rem;background:color-mix(in srgb,var(--eclipse-primary) 3%,var(--eclipse-surface))}
 .eclipse-staticpage-content li{padding-inline-start:.3rem;margin:.3rem 0}
