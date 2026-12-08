@@ -104,3 +104,18 @@ Release 1.4.0 is closed for feature development. Use 1.4.1 only for confirmed re
 ### Next independent project
 
 [Eclipse Builder M0](https://github.com/hostellerie/eclipsebuilder/blob/main/ROADMAP.md) may now proceed as a **non-invasive architectural feasibility study**. No runtime code migration, Builder plugin implementation or free-theme dependency is authorized by this release decision. The higher-priority LibreOffice P0/P1 work recorded in the [central TODO](https://github.com/hostellerie/todo/blob/main/ROADMAP.md) remains in force.
+
+
+## 1.5.1 — Favicon compatibility and resource discovery
+
+**Status: planned on `develop-1.5.1`.** Motivated by real 404 entries for `/favicon.png` and `/static/favicon.ico` on en.telechargerfacile.fr; the current HTML can correctly declare the SVG fallback even when conventional favicon URLs are absent.
+
+- [ ] Preserve the existing site-specific `$_CONF['path_images']/favicon.png` priority and the theme SVG fallback (`images/logo-mark.svg`); never replace an administrator's existing branding.
+- [ ] Provide/document optional PNG (48×48 pixels) and multi-size ICO (16×16, 32×32, 48×48) assets derived from the chosen site logo, with transparency and legibility at small sizes. Default theme assets must be visually consistent with the SVG, but site-specific logos take precedence.
+- [ ] Evaluate root `/favicon.ico` and `/favicon.png` compatibility: document installation or exact server aliases/redirects to existing equivalent resources; optionally alias `/static/favicon.ico` only when a real ICO exists. Do not rewrite arbitrary missing URLs or generate fake success responses.
+- [ ] Keep site-specific assets outside the replaceable theme directory so upgrades/rollback do not overwrite them; respect multisite isolation, configured site URL, subdirectory installs and custom image paths. No automatic writes to the web root or server configuration by the theme.
+- [ ] Emit correctly escaped `rel="icon"` links with accurate MIME types and sizes where relevant, without conflicting duplicate tags or unsupported Apple app-association paths. Preserve existing browser-compatible SVG fallback.
+- [ ] Validate HTTP 200 and correct content types for actual assets, HTTP 301 only for intentional aliases, no redirect loops and no additional 404s. Test custom favicon, missing custom favicon, fallback, mobile/desktop browsers, multisite/subdirectory and theme update/rollback.
+- [ ] Add package/regression checks and administrator documentation; keep RSS/sitemap routing and HTTP handling in Geeklog/server configuration (see [Geeklog #1331](https://github.com/Geeklog-Core/geeklog/issues/1331)), advanced log analytics in Monitor 1.6.0.
+
+No production changes or generated favicon files are implied by this roadmap entry.
