@@ -4,7 +4,7 @@ Eclipse is a modern, responsive and customizable theme for Geeklog CMS. It focus
 
 ![Eclipse Template](docs/geeklog-eclipse-template-available.png)
 
- > **Eclipse 1.5.0 development:** Geeklog 2.2.2 minimum, PHP 5.6 parsing compatibility retained.
+ > **Eclipse 1.5.1 development:** Geeklog 2.2.2 minimum, PHP 5.6 parsing compatibility retained.
 
 ## Highlights
 
@@ -29,9 +29,9 @@ Eclipse is a modern, responsive and customizable theme for Geeklog CMS. It focus
 
 See [COMPATIBILITY.md](eclipse/COMPATIBILITY.md) for the detailed compatibility status.
 
-## Development archive for Eclipse 1.5.0
+## Development archive for Eclipse 1.5.1
 
-On `develop-1.5`, GitHub Actions **Build installable Eclipse archive** builds and validates `dist/eclipse-1.5.0.zip` automatically after source changes. The ZIP contains the `eclipse/` installable theme root, including the Geeklog compatibility icon `images/tooltips/tooltip.png`, and is intended for staging. The automated checks include native profile settings layout and tooltip asset presence. To rebuild manually, open Actions, select **Build installable Eclipse archive**, choose `develop-1.5`, and use **Run workflow**. Do not install the GitHub-generated source ZIP: use the packaged ZIP from `dist/` once the workflow succeeds.
+On `develop-1.5.1`, GitHub Actions **Build installable Eclipse archive** builds and validates `dist/eclipse-1.5.1.zip` automatically after source changes. The ZIP contains the `eclipse/` installable theme root, including the Geeklog compatibility icon `images/tooltips/tooltip.png`, and is intended for staging. The automated checks include native profile settings layout and tooltip asset presence. To rebuild manually, open Actions, select **Build installable Eclipse archive**, choose `develop-1.5.1`, and use **Run workflow**. Do not install the GitHub-generated source ZIP: use the packaged ZIP from `dist/` once the workflow succeeds.
 
 ## Install Eclipse
 
@@ -46,7 +46,7 @@ Existing Eclipse installations can upload the release ZIP from **Command and Con
 
 ## Validation and feedback
 
-Eclipse 1.2.0 is in release-candidate preparation. Automated release-contract checks cover PHP syntax, Menu integration contracts, manifest synchronization, runtime package construction, archive layout and size. Final manual smoke testing on Geeklog 2.2.2 remains required before the stable tag.
+Eclipse 1.5.1 is under development. The stable 1.5.0 baseline remains on `main`. Automated release-contract checks cover PHP syntax, Menu integration contracts, manifest synchronization, runtime package construction, archive layout and size. Final manual smoke testing on Geeklog 2.2.2 remains required before the stable tag.
 
 For additional site-specific testing, check 360, 768, 1024 and 1440 CSS pixels where possible. The highest-value checks are:
 

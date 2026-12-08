@@ -119,3 +119,11 @@ Release 1.4.0 is closed for feature development. Use 1.4.1 only for confirmed re
 - [ ] Add package/regression checks and administrator documentation; keep RSS/sitemap routing and HTTP handling in Geeklog/server configuration (see [Geeklog #1331](https://github.com/Geeklog-Core/geeklog/issues/1331)), advanced log analytics in Monitor 1.6.0.
 
 No production changes or generated favicon files are implied by this roadmap entry.
+
+
+### Branch and release hygiene (8 December 2026)
+
+- Keep `main` (stable 1.5.0) and `develop-1.5.1` (active development).
+- Historical navigation CI correction is preserved; old development branches can be retired once ancestry is checked.
+- The existing `v1.5.1` tag currently points at the 1.5.0 source on `main`. Do not move or recreate it during development: stable-tag pushes trigger release publication. Review any associated release and correct the tag only as part of explicitly approved 1.5.1 release preparation.
+- The legacy release validator retains the 90,000-byte public CSS / 1,000,000-byte theme budgets. Review measured 1.5.1 growth and regression findings before release; do not silently relax these gates.

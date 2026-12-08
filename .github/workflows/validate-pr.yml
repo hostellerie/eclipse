@@ -3,7 +3,7 @@ name: Validate Eclipse pull request
 on:
   push:
     branches:
-      - develop-1.5
+      - develop-1.5.1
     paths:
       - 'eclipse/**'
       - '!eclipse/MANIFEST.json'
@@ -46,6 +46,12 @@ jobs:
         shell: bash
         run: php ./quality/theme-cache-test.php
 
+      - name: Test header density and editorial headings
+        shell: bash
+        run: |
+          php ./quality/header-density-test.php
+          node quality/editorial-heading-test.cjs
+
       - name: Test Geeklog search form compatibility
         shell: bash
         run: php ./quality/search-form-test.php
@@ -67,7 +73,7 @@ jobs:
         shell: pwsh
         run: ./quality/build-eclipse-manifest.ps1 -ThemePath ./eclipse
 
-      - name: Validate Eclipse 1.4 release contracts
+      - name: Validate Eclipse release contracts
         shell: pwsh
         run: ./quality/validate-eclipse-release.ps1 -ParentThemePath ./quality/fixtures/denim -NodePath (Get-Command node).Source
 
@@ -78,7 +84,7 @@ jobs:
           python3 ./quality/prepare-eclipse-package.py
           version=$(awk -F '"' '/^version = / { print $2; exit }' eclipse/theme.ini)
           test -n "$version"
-          test "$version" = '1.5.0'
+          test "$version" = '1.5.1'
           test -d .package-stage/eclipse
           test ! -e .package-stage/eclipse/QA-CHECKLIST.md
           test ! -e .package-stage/eclipse/COMPATIBILITY.md

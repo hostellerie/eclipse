@@ -4,7 +4,7 @@
 
 ## Scope and archive
 
-- Source: https://github.com/hostellerie/eclipse/tree/develo-1.4.0
+- Source: https://github.com/hostellerie/eclipse/tree/70bdcfa647da938c434b9e2d5496c6027f3012a2
 - ZIP: `dist/eclipse-1.4.0.zip` from that same branch.
 - Minimum Geeklog: **2.2.2**. PHP 5.6 syntax is retained; the release should be verified on the actual PHP environment used by the tester.
 - Record the Git commit SHA of the archive and verify that the branch's most recent `Validate Eclipse pull request` and `Build installable Eclipse archive` workflows succeeded before testing.
