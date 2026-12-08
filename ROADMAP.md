@@ -118,6 +118,16 @@ Release 1.4.0 is closed for feature development. Use 1.4.1 only for confirmed re
 - [ ] Validate HTTP 200 and correct content types for actual assets, HTTP 301 only for intentional aliases, no redirect loops and no additional 404s. Test custom favicon, missing custom favicon, fallback, mobile/desktop browsers, multisite/subdirectory and theme update/rollback.
 - [ ] Add package/regression checks and administrator documentation; keep RSS/sitemap routing and HTTP handling in Geeklog/server configuration (see [Geeklog #1331](https://github.com/Geeklog-Core/geeklog/issues/1331)), advanced log analytics in Monitor 1.6.0.
 
+### Apple Touch icons — 8 December 2026
+
+A second real-world log sample (libre-office.fr, 6–7 December 2026) contains 19 requests for `/apple-touch-icon.png`, 9 for `/apple-touch-icon-precomposed.png` and one for the historical theme favicon PNG.
+
+- [ ] Add an optional site-specific 180×180 PNG Apple Touch icon, with a valid theme fallback and escaped `rel="apple-touch-icon" sizes="180x180"` declaration; preserve existing SVG/ICO/PNG favicon behavior.
+- [ ] Document exact root aliases for both Apple icon paths only when the equivalent PNG exists; resolve assets per host in shared-root installations. Do not impose one site's branding on another.
+- [ ] Keep custom assets outside the replaceable theme tree; document administrator setup and safe fallback when no custom icon exists.
+- [ ] Audit old `/layout/eclipse/images/favicon.png` references; provide a genuine equivalent asset or correct obsolete references, never return HTML as an image.
+- [ ] Test two hosts sharing theme files with distinct icons, missing custom asset, correct MIME/HTTP status, mobile home-screen use, subdirectory installations and upgrade/rollback. No automated server configuration changes.
+
 No production changes or generated favicon files are implied by this roadmap entry.
 
 
