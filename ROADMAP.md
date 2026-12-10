@@ -144,3 +144,9 @@ No production changes or generated favicon files are implied by this roadmap ent
 - Synchronize paired story content in draft snapshots according to the active mode; check pending changes before submit and unload.
 - Dependency-free Node regression added to both validation and archive workflows. Real browser smoke tests on Geeklog 2.2.2 and 2.2.3 remain required, including delayed initialization, mode switches and immediate navigation.
 - Do not publish the stable tag during this work.
+
+### New story recovery — 10 December 2026
+
+- Use one browser-local recovery slot for new stories, independent of generated SID; existing story keys remain unchanged. Require explicit restore/discard and refuse writes or deletion when the slot has changed since reading it (best-effort cross-tab protection, not a multi-draft manager).
+- Retain drafts on submission because the theme cannot confirm database success; historical orphan keys remain untouched. Native server autosave is a separate Core enhancement (#1336).
+- Extend the existing Node regression; targeted browser verification remains required.

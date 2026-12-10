@@ -41,3 +41,34 @@ assert.equal(context.snapshot().introtext,'textarea fallback');
 assert(source.includes("beforeunload', function (event) { observeChanges();"));
 assert(source.includes("submit', function () { observeChanges(); saveDraft();"));
 console.log('Editorial draft adapter regression passed');
+
+// Exercise the actual recovery controller with independent simulated page loads.
+const controller = source.slice(source.indexOf('    function setupEditorialSafety(form)'), source.indexOf('    function setupAdminLists()'));
+const storage = new Map();
+const localStorage = {getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
+function page(sid, oldSid, pathname='/admin/story.php') {
+    const listeners = {}, events = {}, nodes = [];
+    const fields = Object.fromEntries(['sid','old_sid','title','introtext','postmode'].map(name=>[name,{name,id:name,value:'',dispatchEvent(){}}]));
+    fields.sid.value=fields.sid.defaultValue=sid;
+    fields.old_sid.value=oldSid;
+    fields.postmode.value='plaintext';
+    const form={getAttribute(){},setAttribute(){},querySelector(selector){return fields[selector.match(/name="([^"]+)"/)[1]];},insertBefore(){},addEventListener(name,fn){listeners[name]=fn;}};
+    const document={createElement(){const node={children:[],handlers:{},setAttribute(){},appendChild(n){this.children.push(n);},addEventListener(n,fn){this.handlers[n]=fn;},insertAdjacentElement(p,n){nodes.push(n);},remove(){this.removed=true;}};return node;}};
+    const sandbox={window:{localStorage,location:{pathname},setInterval(fn){events.tick=fn;},addEventListener(n,fn){events[n]=fn;}},localStorage,document,strings:()=>({}),uiText:k=>k,Event:function(){}};
+    vm.createContext(sandbox);vm.runInContext(controller,sandbox);sandbox.setupEditorialSafety(form);
+    return {fields,nodes,events,edit(value){fields.title.value=value;listeners.input({target:fields.title});},restore(){nodes[0].children[1].handlers.click();},discard(){nodes[0].children[2].handlers.click();}};
+}
+const key='eclipse-story-new-draft:/admin/story.php';
+let first=page('generated-a','');first.edit('first draft');first.events.tick();
+assert.equal(JSON.parse(storage.get(key)).values.title,'first draft');
+let reload=page('generated-b','');assert.equal(reload.nodes.length,1);
+reload.edit('unresolved');reload.events.tick();assert.equal(JSON.parse(storage.get(key)).values.title,'first draft');
+reload.restore();assert.equal(reload.fields.title.value,'first draft');assert.equal(reload.fields.sid.value,'generated-a');
+let other=page('generated-c','');reload.edit('updated');reload.events.tick();
+other.discard();other.edit('other tab');other.events.tick();assert.equal(JSON.parse(storage.get(key)).values.title,'updated');
+let discard=page('generated-d','');discard.discard();assert(!storage.has(key));
+discard.edit('before timer');discard.events.beforeunload({preventDefault(){}});assert.equal(JSON.parse(storage.get(key)).values.title,'before timer');
+let existing=page('renamed','existing');existing.edit('existing draft');existing.events.tick();assert.equal(JSON.parse(storage.get('eclipse-story-draft:/admin/story.php:existing')).values.title,'existing draft');
+assert.equal(JSON.parse(storage.get(key)).values.title,'before timer');
+assert.equal(page('generated-e','','/other/admin/story.php').nodes.length,0);
+console.log('New story recovery slot regression passed');

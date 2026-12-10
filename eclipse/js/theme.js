@@ -593,7 +593,16 @@
         var oldSid = form.querySelector('[name="old_sid"],[name="oldsid"]');
         var sid = form.querySelector('[name="sid"]');
         var identity = oldSid && oldSid.value.trim() ? oldSid.value.trim() : sid && sid.defaultValue.trim() ? sid.defaultValue.trim() : 'new-story';
-        var storageKey = 'eclipse-story-draft:' + window.location.pathname + ':' + identity;
+        // A new story's generated SID changes on reload. Reserve one separate recovery slot.
+        var newStory = oldSid && !oldSid.value.trim();
+        var storageKey = newStory ? 'eclipse-story-new-draft:' + window.location.pathname :
+            'eclipse-story-draft:' + window.location.pathname + ':' + identity;
+        var expectedDraft = null, recoveryPending = false;
+        function canChangeDraft() {
+            if (!newStory || localStorage.getItem(storageKey) === expectedDraft) return true;
+            status.textContent = uiText('autosave_unavailable');
+            return false;
+        }
         var allowedNames = ['title','page_title','sid','meta_description','meta_keywords','introtext','bodytext','introhtml','bodyhtml','postmode'];
         function editorAdapter(control) {
             if (!control.id || !/^(introhtml|bodyhtml)$/.test(control.name)) return null;
@@ -661,20 +670,35 @@
         function saveDraft() {
             if (!dirty) return;
             var values = snapshot(), serialized = signature(values); if (serialized === lastSaved) return;
-            try { localStorage.setItem(storageKey, JSON.stringify({ savedAt:Date.now(), values:values })); lastSaved = serialized; status.textContent = labels.autosaved + ' \u00b7 ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }); }
+            try {
+                if (recoveryPending || !canChangeDraft()) { status.textContent = uiText('autosave_unavailable'); return; }
+                var record = JSON.stringify({ savedAt:Date.now(), values:values });
+                localStorage.setItem(storageKey, record); expectedDraft = record;
+                lastSaved = serialized; status.textContent = labels.autosaved + ' \u00b7 ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+            }
             catch (error) { status.textContent = uiText('autosave_unavailable'); }
         }
         var initial = signature(snapshot()); lastObserved = initial;
         try {
-            var stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-            if (stored && stored.values && signature(stored.values) === initial) localStorage.removeItem(storageKey);
+            expectedDraft = localStorage.getItem(storageKey);
+            var stored = JSON.parse(expectedDraft || 'null');
+            if (stored && stored.values && signature(stored.values) === initial) {
+                if (!newStory) localStorage.removeItem(storageKey);
+            }
             else if (stored && stored.values) {
                 var notice = document.createElement('div'); notice.className = 'eclipse-draft-recovery';
                 var message = document.createElement('strong'); message.textContent = labels.draftFound;
                 var restore = document.createElement('button'); restore.type = 'button'; restore.textContent = labels.restoreDraft;
                 var discard = document.createElement('button'); discard.type = 'button'; discard.textContent = labels.discardDraft;
-                restore.addEventListener('click', function () { apply(stored.values); notice.remove(); saveDraft(); });
-                discard.addEventListener('click', function () { localStorage.removeItem(storageKey); notice.remove(); });
+                recoveryPending = !!newStory;
+                restore.addEventListener('click', function () {
+                    if (!canChangeDraft()) return;
+                    apply(stored.values); recoveryPending = false; notice.remove(); saveDraft();
+                });
+                discard.addEventListener('click', function () {
+                    if (!canChangeDraft()) return;
+                    localStorage.removeItem(storageKey); expectedDraft = null; recoveryPending = false; notice.remove();
+                });
                 notice.appendChild(message); notice.appendChild(restore); notice.appendChild(discard); tools.insertAdjacentElement('afterend', notice);
             }
         } catch (error) {}
