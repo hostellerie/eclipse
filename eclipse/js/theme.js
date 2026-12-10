@@ -595,22 +595,61 @@
         var identity = oldSid && oldSid.value.trim() ? oldSid.value.trim() : sid && sid.defaultValue.trim() ? sid.defaultValue.trim() : 'new-story';
         var storageKey = 'eclipse-story-draft:' + window.location.pathname + ':' + identity;
         var allowedNames = ['title','page_title','sid','meta_description','meta_keywords','introtext','bodytext','introhtml','bodyhtml','postmode'];
+        function editorAdapter(control) {
+            if (!control.id || !/^(introhtml|bodyhtml)$/.test(control.name)) return null;
+            var common = window.AdvancedEditor;
+            var api = common && common.api && common.api[common.editor];
+            if (api && typeof api.getContent === 'function' && typeof api.setContent === 'function') return {
+                read:function () { return api.getContent(control.id); },
+                write:function (value) { api.setContent(control.id, value); }
+            };
+            var tiny = window.tinymce && window.tinymce.get(control.id);
+            if (tiny && tiny.initialized) return {
+                read:function () { return tiny.getContent(); },
+                write:function (value) { tiny.setContent(value); }
+            };
+            var legacy = window.CKEDITOR && window.CKEDITOR.instances && window.CKEDITOR.instances[control.id];
+            if (legacy && legacy.status === 'ready') return {
+                read:function () { return legacy.getData(); },
+                write:function (value) { legacy.setData(value); }
+            };
+            return null;
+        }
         function editorValue(control) {
-            if (window.CKEDITOR && control.id && CKEDITOR.instances && CKEDITOR.instances[control.id]) return CKEDITOR.instances[control.id].getData();
+            var adapter = editorAdapter(control);
+            if (adapter) try { return adapter.read(); } catch (error) {}
             return control.value;
+        }
+        function visualMode() {
+            var mode = form.querySelector('[name="postmode"]');
+            return mode && mode.value === ((window.AdvancedEditor && window.AdvancedEditor.ValModeAdvanced) || 'adveditor');
         }
         function snapshot() {
             var values = {};
             allowedNames.forEach(function (name) { var control = form.querySelector('[name="' + name + '"]'); if (control) values[name] = editorValue(control); });
+            [['introtext','introhtml'],['bodytext','bodyhtml']].forEach(function (pair) {
+                if (typeof values[pair[0]] === 'string' && typeof values[pair[1]] === 'string') {
+                    values[pair[visualMode() ? 0 : 1]] = values[pair[visualMode() ? 1 : 0]];
+                }
+            });
             return values;
         }
         function signature(values) { return JSON.stringify(values); }
         function apply(values) {
+            values = Object.assign({}, values);
+            var advanced = values.postmode === ((window.AdvancedEditor && window.AdvancedEditor.ValModeAdvanced) || 'adveditor');
+            [['introtext','introhtml'],['bodytext','bodyhtml']].forEach(function (pair) {
+                var value = values[pair[advanced ? 1 : 0]];
+                if (typeof value !== 'string') value = values[pair[advanced ? 0 : 1]];
+                if (typeof value === 'string') values[pair[0]] = values[pair[1]] = value;
+            });
             allowedNames.forEach(function (name) {
                 var control = form.querySelector('[name="' + name + '"]'); if (!control || typeof values[name] !== 'string') return;
                 control.value = values[name];
-                if (window.CKEDITOR && control.id && CKEDITOR.instances && CKEDITOR.instances[control.id]) CKEDITOR.instances[control.id].setData(values[name]);
+                var adapter = editorAdapter(control);
+                if (adapter) adapter.write(values[name]);
                 control.dispatchEvent(new Event('input', { bubbles:true }));
+                if (name === 'postmode') control.dispatchEvent(new Event('change', { bubbles:true }));
             });
             dirty = true;
         }
@@ -641,9 +680,13 @@
         } catch (error) {}
         form.addEventListener('input', function (event) { if (event.target.name && allowedNames.indexOf(event.target.name) !== -1) dirty = true; });
         form.addEventListener('change', function (event) { if (event.target.name && allowedNames.indexOf(event.target.name) !== -1) dirty = true; });
-        form.addEventListener('submit', function () { saveDraft(); dirty = false; });
-        window.setInterval(function () { var current = signature(snapshot()); if (current !== lastObserved) { dirty = true; lastObserved = current; } saveDraft(); }, 15000);
-        window.addEventListener('beforeunload', function (event) { if (!dirty) return; saveDraft(); event.preventDefault(); event.returnValue = ''; });
+        function observeChanges() {
+            var current = signature(snapshot());
+            if (current !== lastObserved) { dirty = true; lastObserved = current; }
+        }
+        form.addEventListener('submit', function () { observeChanges(); saveDraft(); dirty = false; });
+        window.setInterval(function () { observeChanges(); saveDraft(); }, 15000);
+        window.addEventListener('beforeunload', function (event) { observeChanges(); if (!dirty) return; saveDraft(); event.preventDefault(); event.returnValue = ''; });
     }
 
     function setupAdminLists() {

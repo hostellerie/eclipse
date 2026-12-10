@@ -43,6 +43,7 @@ jobs:
           node quality/mobile-navigation-test.cjs
           node quality/check-assets.cjs
           node quality/editorial-heading-test.cjs
+          node quality/editorial-draft-test.cjs
 
       - name: Prepare installable theme
         run: |

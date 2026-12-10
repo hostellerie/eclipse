@@ -137,3 +137,10 @@ No production changes or generated favicon files are implied by this roadmap ent
 - Historical navigation CI correction is preserved; old development branches can be retired once ancestry is checked.
 - The existing `v1.5.1` tag currently points at the 1.5.0 source on `main`. Do not move or recreate it during development: stable-tag pushes trigger release publication. Review any associated release and correct the tag only as part of explicitly approved 1.5.1 release preparation.
 - Eclipse 1.5.1 measured baseline: 96,220 bytes public CSS, 80,935 bytes theme.js and approximately 1,044,000 bytes theme tree. Version-specific finite CI ceilings: 100,000 / 85,000 / 1,100,000 bytes respectively, plus the existing 600 important-rule ceiling and archive ceiling. The older release budgets remain unchanged for other versions; optimization remains a roadmap target. The 1.5.1 sidebar default is deliberately enabled by commit 85ddb1d (admin recovery/classic navigation), not reverted to satisfy the legacy assertion.
+
+### Editorial draft compatibility — 10 December 2026
+
+- AdvancedEditor adapter preferred for reading/restoring visual drafts; legacy CKEditor and plain textarea fallbacks retained.
+- Synchronize paired story content in draft snapshots according to the active mode; check pending changes before submit and unload.
+- Dependency-free Node regression added to both validation and archive workflows. Real browser smoke tests on Geeklog 2.2.2 and 2.2.3 remain required, including delayed initialization, mode switches and immediate navigation.
+- Do not publish the stable tag during this work.

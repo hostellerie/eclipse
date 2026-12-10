@@ -51,6 +51,7 @@ jobs:
         run: |
           php ./quality/header-density-test.php
           node quality/editorial-heading-test.cjs
+          node quality/editorial-draft-test.cjs
 
       - name: Test Geeklog search form compatibility
         shell: bash
