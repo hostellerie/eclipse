@@ -26,7 +26,7 @@ NON_RUNTIME_ASSETS = {
     'images/LUCIDE-MAP.md',
 }
 
-IMAGE_EXTENSIONS = {'.png', '.svg', '.gif', '.jpg', '.jpeg', '.webp'}
+IMAGE_EXTENSIONS = {'.png', '.svg', '.gif', '.jpg', '.jpeg', '.webp', '.ico'}
 
 REQUIRED_RUNTIME_ASSETS = {
     'images/admin/down.png',
@@ -36,6 +36,10 @@ REQUIRED_RUNTIME_ASSETS = {
     'images/icon_info.png',
     'images/icon_info.svg',
     'images/logo.png',
+    'images/logo-mark.svg',
+    'images/favicon.png',
+    'images/favicon.ico',
+    'images/apple-touch-icon.png',
 }
 
 UPLOAD_ERROR_HELPER = r'''function eclipse_update_upload_error_message($error)

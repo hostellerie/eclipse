@@ -36,6 +36,8 @@ jobs:
           php quality/theme-studio-restore-test.php
           php quality/theme-cache-test.php
           php quality/header-density-test.php
+          php quality/site-icons-test.php
+          python3 quality/site-icons-assets-test.py
           php quality/search-form-test.php
           php quality/admin-css-test.php
           php quality/profile-settings-test.php

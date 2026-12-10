@@ -51,6 +51,23 @@ The Modern workspace uses only links and actions already exposed by Geeklog to t
 
 Eclipse 1.4.0 includes responsive story/article editor presentation, SEO diagnostics, slug assistance, local draft recovery, focus mode and unsaved-change protection while retaining Geeklog's native editor contracts on supported core versions.
 
+## Site icons
+
+Eclipse declares the site-managed `favicon.png` first, or `favicon.ico` if the PNG is absent. Place these files in Geeklog's configured public `path_images` directory, outside the theme. A 48×48 PNG and multi-size ICO (16/32/48) are recommended. The packaged Eclipse defaults provide PNG, ICO and the original SVG. For home-screen shortcuts, add `apple-touch-icon.png` (180×180 PNG); an existing `apple-touch-icon-precomposed.png` is accepted. If neither exists, a valid site favicon PNG is reused without claiming a size unless it is actually 180×180; otherwise the bundled Apple icon is used. An ICO-only site should supply its own Apple PNG to avoid default theme branding.
+
+For custom image paths inside `path_html`, links follow the configured site URL and relative image directory. Externally mapped image directories retain the historical public `/images/` mapping; administrators must ensure this URL actually serves those files. Keep separate image directories/mappings per site in shared-root installations.
+
+Browsers and crawlers may request root-level `/favicon.ico`, `/favicon.png`, `/apple-touch-icon.png` or `/apple-touch-icon-precomposed.png` regardless of HTML declarations. The theme does not write these files or change server configuration. Administrators may install real files or configure exact per-host aliases/redirects to existing equivalent files. For example, in an Apache virtual host whose public root is Geeklog and which uses the default Eclipse branding:
+
+```apache
+RedirectMatch 301 ^/favicon\.ico$ /layout/eclipse/images/favicon.ico
+RedirectMatch 301 ^/favicon\.png$ /layout/eclipse/images/favicon.png
+RedirectMatch 301 ^/apple-touch-icon\.png$ /layout/eclipse/images/apple-touch-icon.png
+RedirectMatch 301 ^/apple-touch-icon-precomposed\.png$ /layout/eclipse/images/apple-touch-icon.png
+```
+
+Use the real site-specific destination instead when customized; adapt prefixes for subdirectory installations. Only add an exact alias for `/static/favicon.ico` if required and a real equivalent ICO exists. Do not redirect unrelated missing resources or mask real 404s. Keep existing root files/aliases and custom branding in preference to these examples; check HTTP status, MIME and redirect loops after changes. The historical theme path `/layout/eclipse/images/favicon.png` now contains a genuine PNG.
+
 ## Compatibility and validation
 
 Missing templates are inherited from Denim through Geeklog's child-theme mechanism. Eclipse targets Geeklog 2.2.2 and uses its native child-theme template resolution.

@@ -108,7 +108,7 @@ Release 1.4.0 is closed for feature development. Use 1.4.1 only for confirmed re
 
 ## 1.5.1 — Favicon compatibility and resource discovery
 
-**Status: planned on `develop-1.5.1`.** Motivated by real 404 entries for `/favicon.png` and `/static/favicon.ico` on en.telechargerfacile.fr; the current HTML can correctly declare the SVG fallback even when conventional favicon URLs are absent.
+**Status: implementation integrated; targeted browser/HTTP acceptance pending.** Motivated by real 404 entries for `/favicon.png` and `/static/favicon.ico` on en.telechargerfacile.fr; the current HTML can correctly declare the SVG fallback even when conventional favicon URLs are absent.
 
 - [ ] Preserve the existing site-specific `$_CONF['path_images']/favicon.png` priority and the theme SVG fallback (`images/logo-mark.svg`); never replace an administrator's existing branding.
 - [ ] Provide/document optional PNG (48×48 pixels) and multi-size ICO (16×16, 32×32, 48×48) assets derived from the chosen site logo, with transparency and legibility at small sizes. Default theme assets must be visually consistent with the SVG, but site-specific logos take precedence.
@@ -155,3 +155,9 @@ No production changes or generated favicon files are implied by this roadmap ent
 
 - Preserve a non-empty recovered SID before dispatching restored title input. Subsequent title edits must not replace it; fresh forms continue automatic slug generation until manual editing. No storage schema or Core change.
 - Automated regression and targeted Chromium verification passed on all four configurations (Geeklog 2.2.2 CKEditor/classic; 2.2.3 Beta 2 TinyMCE/classic). Source `f33d5f9`, validated archive `7a923a4`; both workflows successful. Preview, persisted SID and public URL verified. Editorial work closed on 11 December 2026; no additional features planned for this scope. The residual recovery offer after a successful save remains an accepted limitation.
+
+### Unified icon implementation — 11 December 2026
+
+- Packaged SVG-compatible raster defaults (48 PNG, 16/32/48 ICO, 180 Apple PNG); existing SVG remains unchanged. Site PNG keeps priority, site ICO is optional, site Apple PNG/precomposed is preferred; reuse valid site PNG for Apple if no custom Apple icon exists, without falsely declaring 180 pixels. No root or server writes.
+- Header uses a small PHP 5.6-compatible site-icon resolver with configured path/site URL and escaped custom URLs; external image mappings retain historical /images behavior. Document exact server aliases and multisite isolation. Historical theme favicon.png now exists.
+- PHP resolver and binary format regression checks run in both workflows; real HTTP/browser, shared-root multisite and update/rollback acceptance pending. Do not reopen editorial work.

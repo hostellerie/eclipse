@@ -50,6 +50,8 @@ jobs:
         shell: bash
         run: |
           php ./quality/header-density-test.php
+          php ./quality/site-icons-test.php
+          python3 quality/site-icons-assets-test.py
           node quality/editorial-heading-test.cjs
           node quality/editorial-draft-test.cjs
 
