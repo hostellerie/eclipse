@@ -48,23 +48,28 @@ const storage = new Map();
 const localStorage = {getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
 function page(sid, oldSid, pathname='/admin/story.php') {
     const listeners = {}, events = {}, nodes = [];
-    const fields = Object.fromEntries(['sid','old_sid','title','introtext','postmode'].map(name=>[name,{name,id:name,value:'',dispatchEvent(){}}]));
+    const fields = Object.fromEntries(['sid','old_sid','title','introtext','postmode'].map(name=>[name,{name,id:name,value:'',handlers:{},addEventListener(n,fn){this.handlers[n]=fn;},dispatchEvent(event){if(this.handlers[event.type])this.handlers[event.type](event);}}]));
     fields.sid.value=fields.sid.defaultValue=sid;
     fields.old_sid.value=oldSid;
     fields.postmode.value='plaintext';
-    const form={getAttribute(){},setAttribute(){},querySelector(selector){return fields[selector.match(/name="([^"]+)"/)[1]];},insertBefore(){},addEventListener(name,fn){listeners[name]=fn;}};
+    const form={getAttribute(){},setAttribute(){},querySelector(selector){return fields[selector.match(/name="([^"]+)"/)[1]];},insertBefore(){},addEventListener(name,fn){listeners[name]=fn;},dispatchEvent(event){if(listeners[event.type])listeners[event.type](event);}};
     const document={createElement(){const node={children:[],handlers:{},setAttribute(){},appendChild(n){this.children.push(n);},addEventListener(n,fn){this.handlers[n]=fn;},insertAdjacentElement(p,n){nodes.push(n);},remove(){this.removed=true;}};return node;}};
-    const sandbox={window:{localStorage,location:{pathname},setInterval(fn){events.tick=fn;},addEventListener(n,fn){events[n]=fn;}},localStorage,document,strings:()=>({}),uiText:k=>k,Event:function(){}};
-    vm.createContext(sandbox);vm.runInContext(controller,sandbox);sandbox.setupEditorialSafety(form);
-    return {fields,nodes,events,edit(value){fields.title.value=value;listeners.input({target:fields.title});},restore(){nodes[0].children[1].handlers.click();},discard(){nodes[0].children[2].handlers.click();}};
+    const sandbox={window:{localStorage,location:{pathname,search:''},setInterval(fn){events.tick=fn;},addEventListener(n,fn){events[n]=fn;}},localStorage,document,strings:()=>({}),uiText:k=>k,URLSearchParams,Event:function(type){this.type=type;},form,titleInput:fields.title,slugInput:fields.sid};
+    vm.createContext(sandbox);
+    const slugStart=source.indexOf('        if (titleInput && slugInput) {',source.indexOf('    function enhanceStoryEditor()'));
+    const slugEnd=source.indexOf('        setupSeoAssistant(form);',slugStart);
+    assert(slugStart>=0 && slugEnd>slugStart);
+    vm.runInContext(source.slice(slugStart,slugEnd),sandbox);
+    vm.runInContext(controller,sandbox);sandbox.setupEditorialSafety(form);
+    return {fields,nodes,events,edit(value){fields.title.value=value;fields.title.dispatchEvent({type:'input',isTrusted:true});listeners.input({target:fields.title});},restore(){nodes[0].children[1].handlers.click();},discard(){nodes[0].children[2].handlers.click();}};
 }
 const key='eclipse-story-new-draft:/admin/story.php';
-let first=page('generated-a','');first.edit('first draft');first.events.tick();
+let first=page('generated-a','');first.edit('first draft');assert.equal(first.fields.sid.value,'first-draft');first.fields.sid.value='chosen-sid';first.fields.sid.dispatchEvent({type:'input',isTrusted:true});first.events.tick();
 assert.equal(JSON.parse(storage.get(key)).values.title,'first draft');
 let reload=page('generated-b','');assert.equal(reload.nodes.length,1);
 reload.edit('unresolved');reload.events.tick();assert.equal(JSON.parse(storage.get(key)).values.title,'first draft');
-reload.restore();assert.equal(reload.fields.title.value,'first draft');assert.equal(reload.fields.sid.value,'generated-a');
-let other=page('generated-c','');reload.edit('updated');reload.events.tick();
+reload.restore();assert.equal(reload.fields.title.value,'first draft');assert.equal(reload.fields.sid.value,'chosen-sid');
+let other=page('generated-c','');reload.edit('updated');assert.equal(reload.fields.sid.value,'chosen-sid');reload.events.tick();
 other.discard();other.edit('other tab');other.events.tick();assert.equal(JSON.parse(storage.get(key)).values.title,'updated');
 let discard=page('generated-d','');discard.discard();assert(!storage.has(key));
 discard.edit('before timer');discard.events.beforeunload({preventDefault(){}});assert.equal(JSON.parse(storage.get(key)).values.title,'before timer');
@@ -72,3 +77,11 @@ let existing=page('renamed','existing');existing.edit('existing draft');existing
 assert.equal(JSON.parse(storage.get(key)).values.title,'before timer');
 assert.equal(page('generated-e','','/other/admin/story.php').nodes.length,0);
 console.log('New story recovery slot regression passed');
+
+// New blank forms still generate slugs; trusted manual edits still take precedence.
+let fresh=page('generated-f','','/fresh/admin/story.php');
+fresh.edit('Été à Paris');assert.equal(fresh.fields.sid.value,'ete-a-paris');
+fresh.edit('Another title');assert.equal(fresh.fields.sid.value,'another-title');
+fresh.fields.sid.value='manual';fresh.fields.sid.dispatchEvent({type:'input',isTrusted:true});
+fresh.edit('Third title');assert.equal(fresh.fields.sid.value,'manual');
+console.log('Restored SID preservation regression passed');

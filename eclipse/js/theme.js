@@ -646,6 +646,10 @@
         function signature(values) { return JSON.stringify(values); }
         function apply(values) {
             values = Object.assign({}, values);
+            // A recovered SID is authoritative, before the restored title triggers slug generation.
+            if (typeof values.sid === 'string' && values.sid.trim()) {
+                form.dispatchEvent(new Event('eclipse:restore-sid'));
+            }
             var advanced = values.postmode === ((window.AdvancedEditor && window.AdvancedEditor.ValModeAdvanced) || 'adveditor');
             [['introtext','introhtml'],['bodytext','bodyhtml']].forEach(function (pair) {
                 var value = values[pair[advanced ? 1 : 0]];
@@ -786,6 +790,7 @@
             var isNewStory = !params.get('sid') && !(oldSid && oldSid.value.trim());
             if (isNewStory) {
                 var slugWasEdited = false;
+                form.addEventListener('eclipse:restore-sid', function () { slugWasEdited = true; });
                 slugInput.addEventListener('input', function (event) { if (event.isTrusted) slugWasEdited = true; });
                 titleInput.addEventListener('input', function () {
                     if (slugWasEdited) return;

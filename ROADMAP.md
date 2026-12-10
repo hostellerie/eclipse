@@ -142,11 +142,16 @@ No production changes or generated favicon files are implied by this roadmap ent
 
 - AdvancedEditor adapter preferred for reading/restoring visual drafts; legacy CKEditor and plain textarea fallbacks retained.
 - Synchronize paired story content in draft snapshots according to the active mode; check pending changes before submit and unload.
-- Dependency-free Node regression added to both validation and archive workflows. Real browser smoke tests on Geeklog 2.2.2 and 2.2.3 remain required, including delayed initialization, mode switches and immediate navigation.
+- Dependency-free Node regression added to both validation and archive workflows. Targeted Chromium tests on Geeklog 2.2.2 and 2.2.3 Beta 2 passed for the adapter, including delayed initialization and recovery across the tested modes.
 - Do not publish the stable tag during this work.
 
 ### New story recovery — 10 December 2026
 
 - Use one browser-local recovery slot for new stories, independent of generated SID; existing story keys remain unchanged. Require explicit restore/discard and refuse writes or deletion when the slot has changed since reading it (best-effort cross-tab protection, not a multi-draft manager).
 - Retain drafts on submission because the theme cannot confirm database success; historical orphan keys remain untouched. Native server autosave is a separate Core enhancement (#1336).
-- Extend the existing Node regression; targeted browser verification remains required.
+- Node regression and targeted Chromium recovery tests passed on all four configurations for source 6e7ea87 / archive 8d656e17. Recovery defect closed; residual recovery offer after successful submission is an accepted limitation.
+
+### Restored SID preservation — 10 December 2026
+
+- Preserve a non-empty recovered SID before dispatching restored title input. Subsequent title edits must not replace it; fresh forms continue automatic slug generation until manual editing. No storage schema or Core change.
+- Automated regression extended; targeted browser verification of the new candidate is required before editorial closure.
