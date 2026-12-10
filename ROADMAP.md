@@ -154,4 +154,4 @@ No production changes or generated favicon files are implied by this roadmap ent
 ### Restored SID preservation — 10 December 2026
 
 - Preserve a non-empty recovered SID before dispatching restored title input. Subsequent title edits must not replace it; fresh forms continue automatic slug generation until manual editing. No storage schema or Core change.
-- Automated regression extended; targeted browser verification of the new candidate is required before editorial closure.
+- Automated regression and targeted Chromium verification passed on all four configurations (Geeklog 2.2.2 CKEditor/classic; 2.2.3 Beta 2 TinyMCE/classic). Source `f33d5f9`, validated archive `7a923a4`; both workflows successful. Preview, persisted SID and public URL verified. Editorial work closed on 11 December 2026; no additional features planned for this scope. The residual recovery offer after a successful save remains an accepted limitation.
