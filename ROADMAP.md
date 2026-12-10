@@ -81,7 +81,7 @@ Geeklog 2.2.2 is the minimum supported CMS version. Keep PHP 5.6.40 syntax compa
 - Track baseline and progress with repeatable measurements and visual/function regression checks on public, admin, Theme Studio and plugin pages.
 - **These are optimization targets, not new release-blocking limits.** Keep the existing 1.3 validator ceilings (80 KB / 600 / 950 KB) until changes are tested and approved; historic 60 KB / 300 / 410 KB limits remain superseded.
 
-Status: planned; optimization work must not block rebuilding the current 1.3.0 ZIP once its independent release validation is passing.
+Historical status: planned for 1.3; the remaining optimization work is now explicitly included in 1.5.1 (see the current section below).
 
 ## 1.4.0 — released and stabilization closed (6 November 2026)
 
@@ -160,4 +160,23 @@ No production changes or generated favicon files are implied by this roadmap ent
 
 - Packaged SVG-compatible raster defaults (48 PNG, 16/32/48 ICO, 180 Apple PNG); existing SVG remains unchanged. Site PNG keeps priority, site ICO is optional, site Apple PNG/precomposed is preferred; reuse valid site PNG for Apple if no custom Apple icon exists, without falsely declaring 180 pixels. No root or server writes.
 - Header uses a small PHP 5.6-compatible site-icon resolver with configured path/site URL and escaped custom URLs; external image mappings retain historical /images behavior. Document exact server aliases and multisite isolation. Historical theme favicon.png now exists.
-- PHP resolver and binary format regression checks run in both workflows; real HTTP/browser, shared-root multisite and update/rollback acceptance pending. Do not reopen editorial work.
+- PHP resolver and binary format regression checks integrated; both workflows succeeded for source `82859a3`, archive commit `78373a62`. Real HTTP/browser, shared-root multisite and update/rollback acceptance pending. Do not reopen editorial work.
+
+
+### 1.5.1 — Resource efficiency and CSS consolidation (11 December 2026)
+
+**Scope decision:** include the outstanding resource optimization objectives in 1.5.1, rather than defer them to 1.6.0. Keep the editorial work closed and the icon acceptance distinct. No Core changes, new dependencies, custom bundler or automatic server configuration changes.
+
+1. **Baseline and native resource manager audit.** Measure the current candidate (CSS bytes, `!important` declarations, JS bytes, unpacked theme and ZIP; requests, transferred bytes and rendering on representative pages). Inspect Geeklog 2.2.2 and 2.2.3 native Resource registration, local versus external URLs, concatenation/minification, `r.php`, cache keys and invalidation. Test resource cache enabled/disabled, cold/warm cache, multisite and subdirectory installs. Prefer the native mechanisms; change registrations only where their behavior and cache invalidation are verified. Preserve ordering, dependencies, relative CSS URLs, custom styles, versioning and rollback.
+2. **Conditional loading.** Inventory CSS and JS registrations and actual page usage. Keep common navigation/layout/accessibility resources global; load editor, Theme Studio, admin, plugin-specific and other page-only assets only where required, using existing Geeklog request/plugin context. Verify public pages, login, comments, search, administration (classic/modern), story editors, Theme Studio, Menu, Forum, Static Pages and Downloads. Avoid removing shared assets based only on a single page trace.
+3. **CSS consolidation.** Inventory `!important` by file and purpose; remove redundant overrides and conflicting selectors in small batches, use correct specificity and cascade order, preserve deliberate compatibility and accessibility overrides. No mechanical removal or blanket specificity escalation.
+4. **Acceptance and release.** Compare before/after on the same Core, data and cache settings; record raw and transferred sizes, request counts and rendering metrics without claiming gains from source size alone. Run existing CI and targeted visual/function regression tests on supported versions, mobile/desktop, dark/light and custom palettes. Re-test only editorial paths affected by resource changes, not the completed draft recipe wholesale.
+
+| Metric | Historical baseline (refresh before work) | Optimization target | Existing 1.5.1 CI ceiling |
+| --- | ---: | ---: | ---: |
+| Public CSS | 96,220 bytes | <70,000 bytes | 100,000 bytes |
+| CSS important declarations | 528 (historical 1.3 count) | <400 | 600 |
+| Theme JS | 80,935 bytes | reduce or justify changes | 85,000 bytes |
+| Unpacked theme | approximately 1,044,000 bytes before icons | <850,000 bytes | 1,100,000 bytes |
+
+Targets are engineering goals, not new hard CI limits. Complete the audit and justified optimizations within 1.5.1; record measured results and any residual gap for explicit release arbitration. Do not weaken existing ceilings or sacrifice compatibility to reach a number. PHP 5.6.40 parsing compatibility remains required. No publication until explicit release approval.
