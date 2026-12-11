@@ -168,6 +168,8 @@ if ($is151) {
     $javascriptBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/theme.js')).Length
     $studioBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/studio.js')).Length
     if (($javascriptBytes + $studioBytes) -gt 86000) { Fail 'Combined theme and Studio JavaScript exceeds split budget of 86000 bytes.' }
+    $adminBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/admin.js')).Length
+    if (($javascriptBytes + $studioBytes + $adminBytes) -gt 113000) { Fail 'Combined theme, Studio and admin JavaScript exceeds 113000 bytes.' }
     if ($javascriptBytes -gt 85000) {
         Fail "Eclipse 1.5.1 JavaScript budget exceeded: $javascriptBytes bytes (maximum 85000)."
     }

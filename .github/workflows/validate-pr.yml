@@ -71,6 +71,7 @@ jobs:
         run: |
           node --check eclipse/js/theme.js
           node --check eclipse/js/studio.js
+          node quality/admin-tools-test.cjs
           node quality/mobile-navigation-test.cjs
 
       - name: Report recursive CSS metrics

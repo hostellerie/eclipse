@@ -43,6 +43,7 @@ jobs:
           php quality/profile-settings-test.php
           node --check eclipse/js/theme.js
           node --check eclipse/js/studio.js
+          node quality/admin-tools-test.cjs
           node quality/mobile-navigation-test.cjs
           node quality/check-assets.cjs
           node quality/editorial-heading-test.cjs
