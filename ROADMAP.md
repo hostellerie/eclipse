@@ -180,3 +180,5 @@ No production changes or generated favicon files are implied by this roadmap ent
 | Unpacked theme | approximately 1,044,000 bytes before icons | <850,000 bytes | 1,100,000 bytes |
 
 Targets are engineering goals, not new hard CI limits. Complete the audit and justified optimizations within 1.5.1; record measured results and any residual gap for explicit release arbitration. Do not weaken existing ceilings or sacrifice compatibility to reach a number. PHP 5.6.40 parsing compatibility remains required. No publication until explicit release approval.
+
+- First conditional-loading change: remove the global configuration.css import from forms.css; retain existing configuration-only registry entry and priority 308, URL versioning unchanged. Automated registry scope regression added to existing admin CSS test; browser visual acceptance pending. No change to Forum imports or native bundling in this batch.

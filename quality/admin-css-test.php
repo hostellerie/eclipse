@@ -61,3 +61,35 @@ adminCssAssert(strpos($studioCss, '#wrapper>.eclipse-studio-full-row{grid-column
 adminCssAssert(strpos($studioCss, '@container eclipse-studio (max-width:48rem)') !== false, 'Studio must adapt to container width');
 adminCssAssert(strpos($studioJs, 'function placeClassicStudio()') !== false && strpos($studioJs, 'wrapper.appendChild(studio)') !== false, 'missing full-width Studio relocation');
 echo "Eclipse administration CSS and recovery access regression tests passed\n";
+
+// Exercise the actual resource registry and request-context helpers.
+foreach (array('eclipse_request_path', 'eclipse_is_admin_request', 'eclipse_admin_page',
+    'eclipse_is_configuration_page', 'eclipse_is_story_editor', 'eclipse_is_staticpages_admin',
+    'theme_css_eclipse') as $helper) {
+    if (function_exists($helper)) continue;
+    $start = strpos($source, 'function ' . $helper . '(');
+    $end = strpos($source, "\nfunction ", $start + 1);
+    adminCssAssert($start !== false && $end !== false, 'missing registry helper ' . $helper);
+    eval(substr($source, $start, $end - $start));
+}
+function eclipse_asset_cache_version($type) { return 'test-version'; }
+function eclipse_menu_plugin_active() { return false; }
+$_CONF = array('site_url' => 'https://example.test/blog', 'theme' => 'eclipse', 'theme_default' => 'denim');
+$LANG_DIRECTION = 'ltr';
+foreach (array('/index.php', '/article.php', '/usersettings.php', '/admin/', '/admin/story.php',
+    '/admin/plugins/staticpages/index.php', '/admin/configuration.php', '/blog/admin/configuration.php') as $path) {
+    $_SERVER['PHP_SELF'] = $path;
+    $registry = theme_css_eclipse();
+    $matches = array_values(array_filter($registry, function ($entry) {
+        return $entry['name'] === 'eclipse-configuration';
+    }));
+    $expected = substr($path, -24) === '/admin/configuration.php';
+    adminCssAssert(count($matches) === ($expected ? 1 : 0), 'configuration CSS scope: ' . $path);
+    if ($expected) {
+        adminCssAssert($matches[0]['priority'] === 308, 'configuration cascade priority preserved');
+        adminCssAssert($matches[0]['file'] === 'https://example.test/blog/layout/eclipse/css/configuration.css?v=test-version', 'configuration asset version and subdirectory preserved');
+    }
+}
+$forms = file_get_contents(dirname(__DIR__) . '/eclipse/css/forms.css');
+adminCssAssert(!preg_match('/@import[^;]*configuration\\.css/i', $forms), 'configuration must not be imported globally');
+echo "PASS: conditional configuration CSS registry" . PHP_EOL;
