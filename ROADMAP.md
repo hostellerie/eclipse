@@ -186,3 +186,46 @@ Targets are engineering goals, not new hard CI limits. Complete the audit and ju
 - Second conditional-loading batch: main theme registry owns versioned Forum CSS; shared blocks and legacy quote/code/table styles remain global as a compatibility fallback; five page-only sheets are registered on Forum routes only (including subdirectory and administration). Remove nested imports and duplicate bridge declarations; preserve Forum UIkit hooks and standalone bridge fallback. Forum file mtimes included in theme CSS version. Automated registry tests extended; browser acceptance pending.
 
 - Native Resource diagnostic added under quality/ (Core 2.2.2 and Beta 2 exact revisions, isolated filesystem cache, CSS/JS source edit, native JS minifier output, disabled cache). Keep versioned direct registry until browser and invalidation acceptance; no production switch. See [native resource recipe](quality/NATIVE-RESOURCE-RECIPE.md). Core 2.2.2 uses the same historical cache path for reading/writing; Beta 2 honors configured path_data. CSS cache invalidation and ordering limitations remain distinct Core concerns.
+
+
+## Eclipse 2.0 — Standalone theme architecture (direction agreed 11 December 2026)
+
+**Strategic objective:** evolve Eclipse from a Denim child theme into a standalone Geeklog theme, with its own complete presentation layer and no runtime requirement to install Denim. Geeklog Core remains responsible for business logic, permissions, security, data, forms and native APIs. Independence from Denim does not imply independence from Geeklog or immediate removal of UIkit or other native libraries.
+
+### Rationale and trade-offs
+
+- Own the CSS cascade and design system; reduce conflicting inherited rules and the need for `!important`.
+- Control resource registration, conditional loading, template structure and accessible responsive rendering without duplicating Core behavior.
+- Maintain a consistent public, administrative and editorial experience, including Theme Studio.
+- Expect additional responsibility for inherited templates, native form contracts, plugin compatibility and synchronization with future Core releases. A standalone package may be larger even if delivered page assets become smaller. Performance and maintenance improvements must be measured, not assumed.
+- Preserve GPL-compatible licensing and attribution for any reused Denim code or templates; avoid wholesale copying where a smaller native implementation is sufficient.
+
+### Phased roadmap (provisional sequencing, not committed release dates)
+
+| Version | Objective |
+| --- | --- |
+| 1.5.1 | Finish current resource efficiency, CSS consolidation and regression acceptance; keep Denim inheritance and existing supported versions. |
+| 1.6.0 | Inventory actual Denim dependencies; separate reusable common styles from inherited compatibility overrides; prototype replacements in isolated tests. |
+| 1.7.0 | Gradually implement remaining inherited templates and resources, with automated native-contract comparison and plugin compatibility checks. |
+| 2.0 Alpha | Standalone installation on a disposable Geeklog site without Denim; complete core presentation and navigation. |
+| 2.0 Beta | Validate public/admin/editor workflows, native resource handling, plugin contracts, migration and rollback. |
+| 2.0 RC | Full regression, accessibility (WCAG AA objective), performance, packaging and administrator documentation. |
+| 2.0 stable | Release only after standalone acceptance and explicit approval. |
+
+Geeklog 2.2.4 is the proposed minimum reference for 2.0, subject to its actual release, compatibility audit and explicit support-policy decision. PHP/browser requirements and any end of historical compatibility must be decided at that stage, not inferred now. Eclipse 1.5.1 retains its current Geeklog 2.2.2+ and PHP parsing compatibility requirements. Intermediate version numbers and timing may be revised after the dependency inventory.
+
+### Preparatory dependency inventory
+
+- Resolve actual Core theme discovery, inheritance/fallback rules and default theme behavior rather than assuming the mechanism from directory names. Identify every inherited/missing template, resource, image, language or helper and the relevant Core versions; distinguish required, optional and obsolete items.
+- Map CSS selectors, layout conventions, variables, breakpoints, JS libraries and plugin expectations to their providers. Include UIkit, jQuery and editor contracts only where used.
+- Inventory public pages, authentication, user preferences, search, comments/submissions, administration, configuration, editorial workflows, blocks and plugin-provided templates; prioritize critical native contracts over cosmetic changes.
+- Create a reproducible template-contract comparison for variables, conditional blocks, form actions/methods, field names, CSRF tokens, escaping, permissions and hooks; record deliberate differences, licenses and upstream changes.
+- Establish measurable baseline for template coverage, inherited asset count, CSS bytes, actual `!important` declarations across all stylesheets, JS, HTTP transfers, accessibility and maintenance effort. Estimate migration cost only after inventory.
+
+### Architecture and acceptance
+
+Use a small modular mobile-first CSS design system with shared tokens and explicit compatibility layers, specialized conditional JS modules, native Geeklog resource mechanisms where verified, and Theme Studio as the configuration interface. Avoid a new runtime bundler or duplicate Core services. Retain supported native UI libraries until their dependencies are understood. Preserve plugin-owned workflows and permission-filtered navigation.
+
+Test a clean installation without Denim and an upgrade from Eclipse 1.x with existing settings, palettes, footer links, branding and custom CSS. Confirm no unresolved Denim requests or implicit fallback to another installed theme. Verify update and rollback with protected site settings. Cover supported Core/PHP versions, Menu, Forum, Static Pages, Downloads and other representative plugins, desktop/mobile, light/dark/custom palettes, keyboard and zoom. Compare transferred bytes and rendering under equivalent cache conditions; separate package size from runtime cost. Document compatibility/support policy, migration, recovery and upstream template synchronization. No publication until acceptance.
+
+**Immediate scope boundary:** this roadmap does not authorize a 2.0 branch, template migration or Core change during 1.5.1. Finish current 1.5.1 work first. The next task remains a targeted audit and consolidation of `v3.css`, comparing existing administration/Studio rules and preserving cascade; moving declarations between files is not a genuine reduction in total `!important` usage.
