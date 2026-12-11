@@ -165,3 +165,13 @@ adminCssAssert(strpos($footer, '.eclipse-footer-link-row') === false && strpos($
 adminCssAssert(strpos($footer, '#footer .eclipse-footer-native-grid') !== false, 'native footer retained');
 adminCssAssert(strpos($v3, 'position:static;display:block!important;float:none;width:auto;height:auto;min-height:0;margin:0 0 .75rem!important') !== false, 'mobile heading geometry and protected layout');
 echo "PASS: conditional footer Studio CSS and mobile heading compatibility" . PHP_EOL;
+
+// Administrative compatibility: retain critical visual/visibility guards while
+// allowing ordinary geometry and typography to follow the normal cascade.
+$config = file_get_contents(dirname(__DIR__).'/eclipse/css/configuration.css');
+$legacy = file_get_contents(dirname(__DIR__).'/eclipse/css/admin/legacy-compat.css');
+adminCssAssert(strpos($config, 'display:inline-flex!important;width:auto;height:auto;min-height:2.2rem!important') !== false, 'configuration menu sizing and display');
+adminCssAssert(strpos($config, 'color:var(--eclipse-primary)!important;background:color-mix(in srgb,var(--eclipse-primary) 12%,var(--eclipse-surface))!important') !== false, 'active configuration option contrast');
+adminCssAssert(strpos($legacy, 'display:flex!important;align-items:center;min-height:4.25rem;') !== false, 'admin title geometry');
+adminCssAssert(strpos($legacy, 'admin-ui-mode-modern #main-content .admin-commandcontrol li a>img{display:none!important') !== false, 'modern icon visibility guard');
+echo "PASS: administrative compatibility consolidation" . PHP_EOL;
