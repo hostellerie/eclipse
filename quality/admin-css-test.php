@@ -116,3 +116,26 @@ $blocks = file_get_contents(dirname(__DIR__) . '/eclipse/forum/blocks.css');
 adminCssAssert(strpos($plugins, '@import') === false && strpos($forum, '@import') === false, 'no nested Forum imports');
 adminCssAssert(strpos($blocks, '#gl-blockForumNewPosts') !== false && strpos($blocks, '.quotemain') !== false, 'legacy shared block/content styles preserved');
 echo "PASS: conditional Forum CSS and bridge ownership" . PHP_EOL;
+
+// The extracted legacy administration layer must stay out of public pages
+// and retain its position between v3 and the main administration stylesheet.
+foreach (array('/blog/index.php'=>false, '/blog/article.php'=>false,
+    '/blog/admin/index.php'=>true, '/blog/admin/story.php'=>true,
+    '/blog/admin/plugins/forum/index.php'=>true) as $path=>$expected) {
+    $_SERVER['PHP_SELF'] = $path;
+    $_SERVER['REQUEST_URI'] = $path;
+    $registry = array();
+    foreach (theme_css_eclipse() as $entry) $registry[$entry['name']] = $entry;
+    adminCssAssert(isset($registry['eclipse-admin-legacy']) === $expected, 'admin legacy CSS scope: '.$path);
+    if ($expected) {
+        adminCssAssert($registry['eclipse-v3']['priority'] < $registry['eclipse-admin-legacy']['priority']
+            && $registry['eclipse-admin-legacy']['priority'] < $registry['eclipse-admin']['priority'], 'admin legacy layer order');
+    }
+}
+$v3 = file_get_contents(dirname(__DIR__).'/eclipse/css/v3.css');
+$legacy = file_get_contents(dirname(__DIR__).'/eclipse/css/admin/legacy-compat.css');
+adminCssAssert(strpos($v3, '/* Central Geeklog admin blocks and their titles */') === false, 'admin layer removed from public v3');
+adminCssAssert(strpos($legacy, '/* Central Geeklog admin blocks and their titles */') !== false, 'admin block styles preserved');
+adminCssAssert(strpos($legacy, '/* Sort/order/action images') !== false, 'admin icon styles preserved');
+adminCssAssert(strpos($v3, 'background:none!important;background-image:none!important') === false, 'redundant background reset');
+echo "PASS: conditional legacy admin CSS layer" . PHP_EOL;

@@ -264,6 +264,7 @@ function theme_css_eclipse()
         array('name' => 'eclipse-footer-links', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/footer-links.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 305),
     );
     if ($isAdmin) {
+        $cssFiles[] = array('name' => 'eclipse-admin-legacy', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/admin/legacy-compat.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 301);
         $cssFiles[] = array('name' => 'eclipse-admin', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/admin/admin.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 307);
     }
     if ($isConfiguration) {
