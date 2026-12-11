@@ -318,6 +318,9 @@ function theme_js_files_eclipse()
     if (eclipse_is_admin_request()) {
         $files[] = array('file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/js/admin.js' . $version, 'footer' => true, 'priority' => 110);
     }
+    if (eclipse_is_admin_request() && eclipse_admin_page() === 'index') {
+        $files[] = array('file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/js/studio.js' . $version, 'footer' => true, 'priority' => 105);
+    }
     if (eclipse_is_staticpages_admin()) {
         $files[] = array('file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/js/staticpages-editor.js' . $version, 'footer' => true, 'priority' => 120);
     }

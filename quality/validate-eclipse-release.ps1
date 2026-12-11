@@ -89,19 +89,20 @@ if ($legacyExitCode -ne 0 -and $legacyFailures.Count -eq 0) {
 # preview implementation rather than reinstating it to satisfy legacy tests.
 $functions = Get-Content -Raw -LiteralPath (Join-Path $theme 'functions.php')
 $themeJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/theme.js')
+$studioJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/studio.js')
 $studioCss = Get-Content -Raw -LiteralPath (Join-Path $theme 'css/studio.css')
-if ($functions -notmatch 'role="tablist"' -or $themeJs -notmatch 'function setupStudioTabs') {
+if ($functions -notmatch 'role="tablist"' -or $studioJs -notmatch 'function setupStudioTabs') {
     Fail 'Accessible Theme Studio tabs are missing.'
 }
 if ($functions -match 'eclipse-panel-preview|eclipse-preview-frame|data-preview-width' -or
-    $themeJs -match 'eclipse-preview-frame|eclipse-isolated-preview|updateLayoutPreview' -or
+    ($themeJs + $studioJs) -match 'eclipse-preview-frame|eclipse-isolated-preview|updateLayoutPreview' -or
     $studioCss -match 'eclipse-isolated-preview|eclipse-preview-toolbar') {
     Fail 'Retired Studio site-preview markup or scripting has returned.'
 }
 if ($functions -notmatch 'eclipse-palette-preview' -or
     $functions -notmatch 'eclipse-contrast-report' -or
-    $themeJs -notmatch 'function previewColors' -or
-    $themeJs -notmatch 'function updateContrast') {
+    $studioJs -notmatch 'function previewColors' -or
+    $studioJs -notmatch 'function updateContrast') {
     Fail 'Theme Studio palette feedback or contrast reporting is missing.'
 }
 
@@ -165,6 +166,8 @@ if ($is151) {
     $publicCssBudget = 100000
     $themeBudget = 1100000
     $javascriptBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/theme.js')).Length
+    $studioBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/studio.js')).Length
+    if (($javascriptBytes + $studioBytes) -gt 86000) { Fail 'Combined theme and Studio JavaScript exceeds split budget of 86000 bytes.' }
     if ($javascriptBytes -gt 85000) {
         Fail "Eclipse 1.5.1 JavaScript budget exceeded: $javascriptBytes bytes (maximum 85000)."
     }
@@ -210,7 +213,7 @@ if ($functions -notmatch "'page_title_mode'\s*=>\s*'title_only'" -or
     Fail 'Configurable page title format contract is incomplete.'
 }
 $themeJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/theme.js')
-if ($themeJs -notmatch "page_title_mode:'title_only'") {
+if ($studioJs -notmatch "page_title_mode:'title_only'") {
     Fail 'Theme Studio reset must default to page title only.'
 }
 

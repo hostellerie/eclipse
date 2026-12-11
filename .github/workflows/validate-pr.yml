@@ -70,6 +70,7 @@ jobs:
         shell: bash
         run: |
           node --check eclipse/js/theme.js
+          node --check eclipse/js/studio.js
           node quality/mobile-navigation-test.cjs
 
       - name: Report recursive CSS metrics

@@ -79,7 +79,7 @@ $report = array(
     'js_refreshed_after_edit'=>strpos($secondJs['data'], 'new')!==false,
 );
 $theme = dirname(__DIR__).'/eclipse';
-foreach (array('theme.js','admin.js','staticpages-editor.js') as $file) {
+foreach (array('theme.js','studio.js','admin.js','staticpages-editor.js') as $file) {
     $path = '/layout/eclipse/js/'.$file;
     copy($theme.'/js/'.$file, $web.$path);
     $payload = cachePayload(invokeResource($resource, 'makeFileServerTag',

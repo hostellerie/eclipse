@@ -55,7 +55,7 @@ adminCssAssert(strpos($header, 'id="eclipse-admin-native-source" hidden') === fa
 adminCssAssert(strpos($css, 'admin-ui-mode-modern.eclipse-admin-enhanced .eclipse-admin-native-fallback{display:none!important}') !== false, 'only successful modern enhancement hides native fallback');
 $responsive = file_get_contents(dirname(__DIR__) . '/eclipse/css/responsive.css');
 $studioCss = file_get_contents(dirname(__DIR__) . '/eclipse/css/studio.css');
-$studioJs = file_get_contents(dirname(__DIR__) . '/eclipse/js/theme.js');
+$studioJs = file_get_contents(dirname(__DIR__) . '/eclipse/js/studio.js');
 adminCssAssert(strpos($responsive, 'left-center-right.show-left-sidebar.show-right-sidebar:not(.eclipse-admin-enhanced) :is(#wrapper, #header-content, #footer-content)') !== false, 'three-column width must be shared by public pages and native administration');
 adminCssAssert(strpos($studioCss, '#wrapper>.eclipse-studio-full-row{grid-column:1/-1') !== false, 'classic Studio must span all columns');
 adminCssAssert(strpos($studioCss, '@container eclipse-studio (max-width:48rem)') !== false, 'Studio must adapt to container width');
@@ -65,7 +65,7 @@ echo "Eclipse administration CSS and recovery access regression tests passed\n";
 // Exercise the actual resource registry and request-context helpers.
 foreach (array('eclipse_request_path', 'eclipse_is_admin_request', 'eclipse_admin_page',
     'eclipse_is_configuration_page', 'eclipse_is_story_editor', 'eclipse_is_staticpages_admin',
-    'eclipse_is_forum_request', 'theme_css_eclipse') as $helper) {
+    'eclipse_is_forum_request', 'theme_css_eclipse', 'theme_js_files_eclipse') as $helper) {
     if (function_exists($helper)) continue;
     $start = strpos($source, 'function ' . $helper . '(');
     $end = strpos($source, "\nfunction ", $start + 1);
@@ -175,3 +175,23 @@ adminCssAssert(strpos($config, 'color:var(--eclipse-primary)!important;backgroun
 adminCssAssert(strpos($legacy, 'display:flex!important;align-items:center;min-height:4.25rem;') !== false, 'admin title geometry');
 adminCssAssert(strpos($legacy, 'admin-ui-mode-modern #main-content .admin-commandcontrol li a>img{display:none!important') !== false, 'modern icon visibility guard');
 echo "PASS: administrative compatibility consolidation" . PHP_EOL;
+
+// Studio JavaScript uses the same dashboard scope as Studio CSS.
+foreach (array('/blog/index.php'=>false, '/blog/article.php'=>false,
+    '/blog/admin/index.php'=>true, '/blog/admin/'=>true,
+    '/blog/admin/story.php'=>false, '/blog/admin/configuration.php'=>false,
+    '/blog/admin/plugins/staticpages/index.php'=>false) as $path=>$expected) {
+    $_SERVER['PHP_SELF'] = $path;
+    $_SERVER['REQUEST_URI'] = $path;
+    $scripts = theme_js_files_eclipse();
+    $studio = array_values(array_filter($scripts, function ($entry) {
+        return strpos($entry['file'], '/js/studio.js?') !== false;
+    }));
+    adminCssAssert(count($studio) === ($expected ? 1 : 0), 'Studio JS route '.$path);
+    if ($expected) {
+        adminCssAssert($studio[0]['file'] === 'https://example.test/blog/layout/eclipse/js/studio.js?v=test-version', 'Studio asset version');
+        adminCssAssert($studio[0]['footer'] && $studio[0]['priority'] === 105, 'Studio initialization order');
+    }
+}
+adminCssAssert(strpos(file_get_contents(dirname(__DIR__).'/eclipse/js/theme.js'), 'function setupStudioTabs') === false, 'Studio excluded from common JS');
+echo "PASS: conditional Studio JavaScript" . PHP_EOL;

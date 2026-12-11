@@ -14,7 +14,7 @@ function Require-File([string]$Root, [string]$Relative) {
     if (-not (Test-Path -LiteralPath (Join-Path $Root $Relative) -PathType Leaf)) { Fail "Missing file: $Relative" }
 }
 
-@('theme.ini','themeconfig.php','functions.php','includes/admin-dashboard.php','header.thtml','footer.thtml','MANIFEST.json','js/theme.js','css/studio.css','css/story-editor.css','images/sysmessage.svg','ROADMAP.md','CSS-AUDIT.md','COMPATIBILITY.md','MIGRATION.md','PERFORMANCE.md','VISUAL-REGRESSION.md','tooltips/information.thtml','tooltips/help.thtml','tooltips/warning.thtml','tooltips/critical.thtml') |
+@('theme.ini','themeconfig.php','functions.php','includes/admin-dashboard.php','header.thtml','footer.thtml','MANIFEST.json','js/theme.js','js/studio.js','css/studio.css','css/story-editor.css','images/sysmessage.svg','ROADMAP.md','CSS-AUDIT.md','COMPATIBILITY.md','MIGRATION.md','PERFORMANCE.md','VISUAL-REGRESSION.md','tooltips/information.thtml','tooltips/help.thtml','tooltips/warning.thtml','tooltips/critical.thtml') |
     ForEach-Object { Require-File $theme $_ }
 $legacyEditor = Test-Path -LiteralPath (Join-Path $parent 'admin/story/storyeditor.thtml')
 $modernEditor = Test-Path -LiteralPath (Join-Path $parent 'admin/article/articleeditor.thtml')
@@ -128,6 +128,7 @@ if ($forms -notmatch '\.eclipse-danger-action.*var\(--eclipse-danger\)') { Fail 
 
 $studioCss = Get-Content -Raw -LiteralPath (Join-Path $theme 'css/studio.css')
 $themeJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/theme.js')
+$studioJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/studio.js')
 $adminCss = Get-Content -Raw -LiteralPath (Join-Path $theme 'css/admin/admin.css')
 $adminJs = Get-Content -Raw -LiteralPath (Join-Path $theme 'js/admin.js')
 $adminDashboard = Get-Content -Raw -LiteralPath (Join-Path $theme 'includes/admin-dashboard.php')
@@ -146,17 +147,17 @@ function Get-ContrastRatio([string]$First,[string]$Second) {
     return ([Math]::Max($a,$b)+0.05)/([Math]::Min($a,$b)+0.05)
 }
 $palettePattern = "(?m)^\s*(default|ocean|forest|sunset|graphite):\s*\['(#[0-9a-fA-F]{6})',\s*'(#[0-9a-fA-F]{6})',\s*'(#[0-9a-fA-F]{6})',\s*'(#[0-9a-fA-F]{6})',\s*'(#[0-9a-fA-F]{6})',\s*'(#[0-9a-fA-F]{6})'\]"
-[regex]::Matches($themeJs,$palettePattern) | ForEach-Object {
+[regex]::Matches($studioJs,$palettePattern) | ForEach-Object {
     $palette=$_.Groups[1].Value; $primary=$_.Groups[2].Value; $link=$_.Groups[4].Value; $surface=$_.Groups[6].Value; $text=$_.Groups[7].Value
     if ((Get-ContrastRatio $text $surface) -lt 4.5) { Fail "Palette $palette fails AA text/card contrast." }
     if ((Get-ContrastRatio $link $surface) -lt 4.5) { Fail "Palette $palette fails AA link/card contrast." }
     if ((Get-ContrastRatio '#ffffff' $primary) -lt 4.5) { Fail "Palette $palette fails AA white/primary-button contrast." }
 }
-if ([regex]::Matches($themeJs,$palettePattern).Count -ne 5) { Fail 'Built-in palette contrast audit did not find all five palettes.' }
+if ([regex]::Matches($studioJs,$palettePattern).Count -ne 5) { Fail 'Built-in palette contrast audit did not find all five palettes.' }
 if ($functions -notmatch 'role="tablist"' -or $functions -notmatch 'eclipse-preview-frame' -or $functions -notmatch 'data-preview-width="mobile"') { Fail 'Professional Studio tab/preview markup is incomplete.' }
 if ($functions -notmatch 'eclipse-environment' -or $functions -notmatch "class_exists\('ZipArchive'\)" -or $functions -notmatch 'environmentDataWritable') { Fail 'Studio environment diagnostic is incomplete.' }
 if ($studioCss -notmatch 'eclipse-isolated-preview\[data-width=tablet\]' -or $studioCss -notmatch 'eclipse-isolated-preview\[data-width=mobile\]') { Fail 'Studio preview viewport styles are incomplete.' }
-if ($themeJs -notmatch 'function setupStudioTabs' -or $themeJs -notmatch "event.key === 'ArrowRight'") { Fail 'Accessible Studio tab behavior is incomplete.' }
+if ($studioJs -notmatch 'function setupStudioTabs' -or $studioJs -notmatch "event.key === 'ArrowRight'") { Fail 'Accessible Studio tab behavior is incomplete.' }
 if ($themeJs -notmatch 'function setupSeoAssistant' -or $themeJs -notmatch 'uniqueness is verified when saving') { Fail 'Editorial SEO diagnostics are incomplete.' }
 @('eclipse-advanced-seo-overview','admin-storyeditor_advanced-sid','data-eclipse-seo-assistant') | ForEach-Object { if (($themeJs + $storyEditorCss) -notmatch [regex]::Escape($_)) { Fail "Geeklog 2.2.2 SEO overview contract missing: $_" } }
 if ($themeJs -notmatch 'function setupEditorialSafety' -or $themeJs -notmatch 'eclipse-story-draft:' -or $themeJs -notmatch 'current !== lastObserved') { Fail 'Editorial autosave contract is incomplete.' }
@@ -170,7 +171,7 @@ if ($themeJs -notmatch 'function setupAccessibility' -or $themeJs -notmatch "set
 if ($functions -notmatch "'-eclipse'" -or $functions -notmatch "\.bak" -or $functions -notmatch 'LOCK_EX' -or $functions -notmatch '5242880') { Fail 'Protected sibling JSON storage contract is incomplete.' }
 if ($functions -match '[\u00c2\u00e2]') { Fail 'Theme PHP contains visible mojibake prefix characters.' }
 if ($functions -match "file_put_contents\([^\r\n]*eclipse-settings\.json") { Fail 'Theme Studio settings must not depend on a path_data JSON write.' }
-@('data-reset-section','eclipse-settings-import','eclipse-settings-export','eclipse-backup-browser') | ForEach-Object { if (($functions + $themeJs) -notmatch [regex]::Escape($_)) { Fail "Professional Studio interface contract missing: $_" } }
+@('data-reset-section','eclipse-settings-import','eclipse-settings-export','eclipse-backup-browser') | ForEach-Object { if (($functions + $studioJs) -notmatch [regex]::Escape($_)) { Fail "Professional Studio interface contract missing: $_" } }
 @('eclipse-admin-bar','/ Administration','eclipse-admin-view-site') | ForEach-Object { if (($adminJs + $adminCss) -notmatch [regex]::Escape($_)) { Fail "Visible Admin UI contract missing: $_" } }
 @('admin_ui_mode','admin-ui-mode-','modern','classic') | ForEach-Object { if (($functions + $themeConfig + $themeJs) -notmatch [regex]::Escape($_)) { Fail "Switchable Admin UI contract missing: $_" } }
 @('eclipse-admin-sidebar-shell','eclipse-admin-enhanced','eclipse-admin-sidebar-open') | ForEach-Object { if (($adminJs + $adminCss) -notmatch [regex]::Escape($_)) { Fail "Modern Admin UI shell contract missing: $_" } }
@@ -196,6 +197,8 @@ $nodeExecutable = if ($NodePath -and (Test-Path -LiteralPath $NodePath -PathType
 if ($nodeExecutable) {
     & $nodeExecutable --check (Join-Path $theme 'js/theme.js')
     if ($LASTEXITCODE -ne 0) { Fail 'theme.js syntax check failed.' }
+    & $nodeExecutable --check (Join-Path $theme 'js/studio.js')
+    if ($LASTEXITCODE -ne 0) { Fail 'studio.js syntax check failed.' }
     & $nodeExecutable --check (Join-Path $theme 'js/admin.js')
     if ($LASTEXITCODE -ne 0) { Fail 'admin.js syntax check failed.' }
 } else { Write-Host 'Node syntax check skipped; pass -NodePath to enable it.' -ForegroundColor Yellow }
