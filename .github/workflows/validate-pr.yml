@@ -72,6 +72,19 @@ jobs:
           node --check eclipse/js/theme.js
           node quality/mobile-navigation-test.cjs
 
+      - name: Report recursive CSS metrics
+        shell: bash
+        run: |
+          python3 quality/css-metrics-test.py
+          python3 quality/css_metrics.py eclipse --json css-metrics.json
+
+      - name: Upload CSS metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: eclipse-css-metrics
+          path: css-metrics.json
+          if-no-files-found: error
+
       - name: Rebuild integrity manifest
         shell: pwsh
         run: ./quality/build-eclipse-manifest.ps1 -ThemePath ./eclipse
