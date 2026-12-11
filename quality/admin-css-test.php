@@ -180,10 +180,13 @@ echo "PASS: administrative compatibility consolidation" . PHP_EOL;
 foreach (array('/blog/index.php'=>false, '/blog/article.php'=>false,
     '/blog/admin/index.php'=>true, '/blog/admin/'=>true,
     '/blog/admin/story.php'=>false, '/blog/admin/configuration.php'=>false,
-    '/blog/admin/plugins/staticpages/index.php'=>false) as $path=>$expected) {
+    '/blog/admin/plugins/staticpages/index.php'=>false, '/blog/admin/plugins/forum/index.php'=>false) as $path=>$expected) {
     $_SERVER['PHP_SELF'] = $path;
     $_SERVER['REQUEST_URI'] = $path;
     $scripts = theme_js_files_eclipse();
+    $names = array_column(theme_css_eclipse(), 'name');
+    adminCssAssert(in_array('eclipse-studio', $names, true) === $expected, 'Studio CSS route '.$path);
+    adminCssAssert(in_array('eclipse-footer-studio', $names, true) === $expected, 'Studio footer CSS route '.$path);
     $studio = array_values(array_filter($scripts, function ($entry) {
         return strpos($entry['file'], '/js/studio.js?') !== false;
     }));

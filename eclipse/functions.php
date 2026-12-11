@@ -81,6 +81,18 @@ function eclipse_admin_page()
     return preg_replace('/[^a-z0-9_-]/', '', preg_replace('/\.php$/', '', $page));
 }
 
+function eclipse_is_admin_dashboard()
+{
+    global $_CONF;
+    $path = rtrim(eclipse_request_path(), '/');
+    $adminPath = !empty($_CONF['site_admin_url']) ? parse_url($_CONF['site_admin_url'], PHP_URL_PATH) : '';
+    if (is_string($adminPath) && $adminPath !== '') {
+        $adminPath = strtolower(rtrim($adminPath, '/'));
+        return $path === $adminPath || $path === $adminPath . '/index.php';
+    }
+    return preg_match('#(?:^|/)admin(?:/index\.php)?$#', $path) === 1;
+}
+
 function eclipse_is_story_editor()
 {
     $page = eclipse_admin_page();
@@ -243,7 +255,7 @@ function theme_css_eclipse()
     $version = '?v=' . rawurlencode(eclipse_asset_cache_version('css'));
     $requestPath = eclipse_request_path();
     $isAdmin = eclipse_is_admin_request();
-    $isAdminDashboard = $isAdmin && eclipse_admin_page() === 'index';
+    $isAdminDashboard = eclipse_is_admin_dashboard();
     $isConfiguration = eclipse_is_configuration_page();
     $isStoryEditor = eclipse_is_story_editor();
     $isStaticpagesAdmin = eclipse_is_staticpages_admin();
@@ -318,7 +330,7 @@ function theme_js_files_eclipse()
     if (eclipse_is_admin_request()) {
         $files[] = array('file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/js/admin.js' . $version, 'footer' => true, 'priority' => 110);
     }
-    if (eclipse_is_admin_request() && eclipse_admin_page() === 'index') {
+    if (eclipse_is_admin_dashboard()) {
         $files[] = array('file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/js/studio.js' . $version, 'footer' => true, 'priority' => 105);
     }
     if (eclipse_is_staticpages_admin()) {
