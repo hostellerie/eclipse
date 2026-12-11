@@ -12,7 +12,7 @@ COMMON = set(PUBLIC_BASELINE) | {"footer-links.css", "header-density.css"}
 CONDITIONAL = {
     "comments.css", "configuration.css", "custom-css-studio.css", "menu.css",
     "menu-refinements.css", "staticpages-editor.css", "story-editor.css",
-    "story-editor-base.css", "studio.css",
+    "story-editor-base.css", "studio.css", "footer-studio.css",
 }
 
 def category(path):

@@ -146,3 +146,22 @@ adminCssAssert(strpos($v3, 'li.adminoption_off.sideoption_off{display:block;posi
 adminCssAssert(strpos($v3, 'nav.block-list-content{display:block;height:auto;max-height:none;min-height:0;padding:.35rem 0!important;overflow:visible}') !== false, 'native menu content remains expanded');
 adminCssAssert(strpos($v3, 'nav.block-list-content>ul{display:block;height:auto;max-height:none;min-height:0;margin:0;padding:0!important;overflow:visible}') !== false, 'native list remains expanded');
 echo "PASS: sidebar compatibility geometry" . PHP_EOL;
+
+// Studio editor CSS must not be sent to public or other admin routes.
+foreach (array('/blog/index.php'=>false, '/blog/article.php'=>false,
+    '/blog/admin/index.php'=>true, '/blog/admin/'=>true,
+    '/blog/admin/story.php'=>false, '/blog/admin/configuration.php'=>false) as $path=>$expected) {
+    $_SERVER['PHP_SELF'] = $path;
+    $_SERVER['REQUEST_URI'] = $path;
+    $registry = array();
+    foreach (theme_css_eclipse() as $entry) $registry[$entry['name']] = $entry;
+    adminCssAssert(isset($registry['eclipse-footer-links']), 'public footer CSS retained');
+    adminCssAssert(isset($registry['eclipse-footer-studio']) === $expected, 'footer editor CSS scope: '.$path);
+    if ($expected) adminCssAssert($registry['eclipse-footer-studio']['priority'] === 306, 'footer editor cascade preserved');
+}
+$footer = file_get_contents(dirname(__DIR__).'/eclipse/css/footer-links.css');
+$footerStudio = file_get_contents(dirname(__DIR__).'/eclipse/css/footer-studio.css');
+adminCssAssert(strpos($footer, '.eclipse-footer-link-row') === false && strpos($footerStudio, '.eclipse-footer-link-row') !== false, 'footer editor styles isolated');
+adminCssAssert(strpos($footer, '#footer .eclipse-footer-native-grid') !== false, 'native footer retained');
+adminCssAssert(strpos($v3, 'position:static;display:block!important;float:none;width:auto;height:auto;min-height:0;margin:0 0 .75rem!important') !== false, 'mobile heading geometry and protected layout');
+echo "PASS: conditional footer Studio CSS and mobile heading compatibility" . PHP_EOL;

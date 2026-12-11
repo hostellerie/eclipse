@@ -272,6 +272,7 @@ function theme_css_eclipse()
     }
     if ($isAdminDashboard) {
         $cssFiles[] = array('name' => 'eclipse-studio', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/studio.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 280);
+        $cssFiles[] = array('name' => 'eclipse-footer-studio', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/footer-studio.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 306);
         $cssFiles[] = array('name' => 'eclipse-custom-css-studio', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/custom-css-studio.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 281);
     }
     if ($isStoryEditor) {
