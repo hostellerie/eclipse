@@ -43,7 +43,10 @@ assert(source.includes("submit', function () { observeChanges(); saveDraft();"))
 console.log('Editorial draft adapter regression passed');
 
 // Exercise the actual recovery controller with independent simulated page loads.
-const controller = source.slice(source.indexOf('    function setupEditorialSafety(form)'), source.indexOf('    function setupAdminLists()'));
+const controllerStart = source.indexOf('    function setupEditorialSafety(form)');
+const controllerEnd = source.indexOf('\n    function ', controllerStart + 1);
+assert(controllerStart >= 0 && controllerEnd > controllerStart, 'Missing editorial recovery controller boundaries');
+const controller = source.slice(controllerStart, controllerEnd);
 const storage = new Map();
 const localStorage = {getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
 function page(sid, oldSid, pathname='/admin/story.php') {
