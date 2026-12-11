@@ -139,3 +139,10 @@ adminCssAssert(strpos($legacy, '/* Central Geeklog admin blocks and their titles
 adminCssAssert(strpos($legacy, '/* Sort/order/action images') !== false, 'admin icon styles preserved');
 adminCssAssert(strpos($v3, 'background:none!important;background-image:none!important') === false, 'redundant background reset');
 echo "PASS: conditional legacy admin CSS layer" . PHP_EOL;
+
+// Preserve the compatibility geometry, but do not make every property important.
+$v3 = file_get_contents(dirname(__DIR__).'/eclipse/css/v3.css');
+adminCssAssert(strpos($v3, 'li.adminoption_off.sideoption_off{display:block;position:static;float:none;clear:both;width:100%;height:auto;max-height:none;min-height:2.8rem!important') !== false, 'active admin item geometry and minimum height');
+adminCssAssert(strpos($v3, 'nav.block-list-content{display:block;height:auto;max-height:none;min-height:0;padding:.35rem 0!important;overflow:visible}') !== false, 'native menu content remains expanded');
+adminCssAssert(strpos($v3, 'nav.block-list-content>ul{display:block;height:auto;max-height:none;min-height:0;margin:0;padding:0!important;overflow:visible}') !== false, 'native list remains expanded');
+echo "PASS: sidebar compatibility geometry" . PHP_EOL;

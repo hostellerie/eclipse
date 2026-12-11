@@ -80,7 +80,6 @@ body.theme-eclipse.eclipse-admin-configuration #config_menu .block-title{
     padding:.05rem .1rem .6rem!important;
     color:var(--eclipse-text)!important;
     background:transparent!important;
-    background-image:none!important;
     border:0!important;
     border-bottom:1px solid var(--eclipse-border)!important;
     border-radius:0!important;
