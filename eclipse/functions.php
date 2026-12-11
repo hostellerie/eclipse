@@ -189,6 +189,24 @@ function eclipse_adsense_header_script()
     return '<!-- Google AdSense -->' . "\n" . '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . rawurlencode($client) . '" crossorigin="anonymous"></script>' . "\n";
 }
 
+function eclipse_is_forum_request()
+{
+    global $_CONF;
+    $base = !empty($_CONF['site_url']) ? parse_url($_CONF['site_url'], PHP_URL_PATH) : '';
+    $base = is_string($base) ? rtrim($base, '/') : '';
+    foreach (array('PHP_SELF', 'REQUEST_URI', 'SCRIPT_NAME') as $key) {
+        if (empty($_SERVER[$key])) continue;
+        $path = parse_url((string) $_SERVER[$key], PHP_URL_PATH);
+        if (!is_string($path)) continue;
+        $path = str_replace('\\', '/', $path);
+        if ($base !== '' && strpos($path, $base . '/') === 0) {
+            $path = substr($path, strlen($base));
+        }
+        if (preg_match('#^/(?:forum|admin/plugins/forum)(?:/|$)#i', $path)) return true;
+    }
+    return false;
+}
+
 function eclipse_asset_cache_version($type)
 {
     static $versions = array();
@@ -201,6 +219,8 @@ function eclipse_asset_cache_version($type)
     if ($type === 'css' && is_array($files)) {
         $adminFiles = glob(__DIR__ . '/css/admin/*.css');
         if (is_array($adminFiles)) $files = array_merge($files, $adminFiles);
+        $forumFiles = glob(__DIR__ . '/forum/*.css');
+        if (is_array($forumFiles)) $files = array_merge($files, $forumFiles);
     }
     if (is_array($files)) {
         foreach ($files as $file) {
@@ -265,6 +285,16 @@ function theme_css_eclipse()
     if (eclipse_menu_plugin_active()) {
         $cssFiles[] = array('name' => 'eclipse-menu', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/menu.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 315);
         $cssFiles[] = array('name' => 'eclipse-menu-refinements', 'file' => $resourceRoot . '/layout/' . $_CONF['theme'] . '/css/menu-refinements.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 316);
+    }
+    // Keep shared Forum blocks/content available even when older plugin hooks
+    // are not invoked on pages containing a block or an autotag.
+    $forumRoot = $resourceRoot . '/layout/' . $_CONF['theme'] . '/forum/';
+    $cssFiles[] = array('name' => 'eclipse-forum-blocks', 'file' => $forumRoot . 'blocks.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => 249);
+    if (eclipse_is_forum_request()) {
+        foreach (array('forum' => 321, 'semantic' => 322, 'editor' => 323, 'reports' => 324, 'footer' => 325) as $module => $priority) {
+            $name = $module === 'forum' ? 'eclipse-forum' : 'eclipse-forum-' . $module;
+            $cssFiles[] = array('name' => $name, 'file' => $forumRoot . $module . '.css' . $version, 'attributes' => array('media' => 'all'), 'priority' => $priority);
+        }
     }
     // Header density must work with and without the optional Menu plugin,
     // including Geeklog administration pages. Load after menu overrides.

@@ -65,7 +65,7 @@ echo "Eclipse administration CSS and recovery access regression tests passed\n";
 // Exercise the actual resource registry and request-context helpers.
 foreach (array('eclipse_request_path', 'eclipse_is_admin_request', 'eclipse_admin_page',
     'eclipse_is_configuration_page', 'eclipse_is_story_editor', 'eclipse_is_staticpages_admin',
-    'theme_css_eclipse') as $helper) {
+    'eclipse_is_forum_request', 'theme_css_eclipse') as $helper) {
     if (function_exists($helper)) continue;
     $start = strpos($source, 'function ' . $helper . '(');
     $end = strpos($source, "\nfunction ", $start + 1);
@@ -93,3 +93,26 @@ foreach (array('/index.php', '/article.php', '/usersettings.php', '/admin/', '/a
 $forms = file_get_contents(dirname(__DIR__) . '/eclipse/css/forms.css');
 adminCssAssert(!preg_match('/@import[^;]*configuration\\.css/i', $forms), 'configuration must not be imported globally');
 echo "PASS: conditional configuration CSS registry" . PHP_EOL;
+
+// Main registry owns Forum styles; the plugin bridge retains only UIkit.
+require dirname(__DIR__) . '/eclipse/forum/functions.php';
+foreach (array('/blog/index.php' => false, '/blog/article.php' => false,
+    '/blog/forum/index.php' => true, '/blog/forum' => true,
+    '/blog/admin/plugins/forum/index.php' => true,
+    '/blog/admin/story.php' => false, '/blog/forumish/index.php' => false) as $path => $full) {
+    $_SERVER['PHP_SELF'] = $path;
+    $_SERVER['REQUEST_URI'] = $path . '?page=1';
+    $registry = theme_css_eclipse();
+    $names = array_column($registry, 'name');
+    adminCssAssert(count(array_keys($names, 'eclipse-forum-blocks', true)) === 1, 'shared Forum blocks exactly once');
+    foreach (array('eclipse-forum', 'eclipse-forum-semantic', 'eclipse-forum-editor', 'eclipse-forum-reports', 'eclipse-forum-footer') as $name) {
+        adminCssAssert(count(array_keys($names, $name, true)) === ($full ? 1 : 0), 'Forum scope ' . $path . ' ' . $name);
+    }
+    adminCssAssert(array_column(forum_css_eclipse(), 'name') === ($full ? array('uikit') : array()), 'Forum bridge must not duplicate theme CSS');
+}
+$plugins = file_get_contents(dirname(__DIR__) . '/eclipse/css/plugins.css');
+$forum = file_get_contents(dirname(__DIR__) . '/eclipse/forum/forum.css');
+$blocks = file_get_contents(dirname(__DIR__) . '/eclipse/forum/blocks.css');
+adminCssAssert(strpos($plugins, '@import') === false && strpos($forum, '@import') === false, 'no nested Forum imports');
+adminCssAssert(strpos($blocks, '#gl-blockForumNewPosts') !== false && strpos($blocks, '.quotemain') !== false, 'legacy shared block/content styles preserved');
+echo "PASS: conditional Forum CSS and bridge ownership" . PHP_EOL;

@@ -190,3 +190,41 @@
 .eclipse-forum-centerblock a:focus-visible {
     color: var(--eclipse-link, var(--eclipse-primary)) !important;
 }
+
+/* --- Shared Forum content ------------------------------------------------ */
+.quotemain,
+.glforum-code,
+.codeblock {
+    color: var(--eclipse-text);
+    background: color-mix(in srgb, var(--eclipse-primary) 5%, var(--eclipse-surface));
+    border-color: var(--eclipse-border);
+    border-radius: calc(var(--eclipse-radius) * .75);
+}
+
+.quotemain {
+    border-left: 4px solid var(--eclipse-primary);
+    padding: 1rem;
+}
+
+.glforum-code,
+.codeblock {
+    max-width: 100%;
+    padding: .75rem;
+    overflow: auto;
+}
+
+/* --- Forum blocks -------------------------------------------------------- */
+#gl-blockForumNewPosts .uk-table,
+#gl-blockForumNewPosts table {
+    width: 100%;
+    margin-top: .6rem;
+    border: 1px solid var(--eclipse-border);
+    border-radius: var(--eclipse-radius);
+    background: var(--eclipse-surface);
+}
+
+#gl-blockForumNewPosts td,
+#gl-blockForumNewPosts th {
+    padding: .6rem .7rem;
+}
+

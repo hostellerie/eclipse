@@ -68,16 +68,14 @@ function eclipse_forum_request_id($name)
  * so keep that compatibility isolated here instead of leaking version checks
  * into templates or presentation CSS.
  *
- * Register Eclipse Forum styles explicitly on Forum pages. The shared
- * css/plugins.css import remains as a Geeklog 2.1.x fallback for Forum blocks
- * rendered outside the Forum route, but it cannot propagate Eclipse's cache
- * key to nested @imports. Explicit versioned URLs make Forum presentation
- * updates visible without manually clearing the browser cache.
+ * The main Eclipse registry owns Forum styles on supported versions.
+ * This bridge retains UIkit and standalone legacy resource registration.
  *
  * @return array
  */
 function eclipse_forum_is_full_ui_request()
 {
+    if (function_exists('eclipse_is_forum_request')) return eclipse_is_forum_request();
     $requestUri = isset($_SERVER['REQUEST_URI']) ? (string) $_SERVER['REQUEST_URI'] : '';
     $requestPath = parse_url($requestUri, PHP_URL_PATH);
     $requestPath = is_string($requestPath) ? strtolower(trim($requestPath, '/')) : '';
@@ -150,6 +148,10 @@ function forum_css_eclipse()
             'priority'   => 80
         );
     }
+
+    // On the supported Eclipse versions, the main registry owns these
+    // styles, including the shared block fallback. Do not register twice.
+    if (function_exists('eclipse_is_forum_request')) return $css;
 
     $css[] = array(
         'name'       => 'eclipse-forum',
