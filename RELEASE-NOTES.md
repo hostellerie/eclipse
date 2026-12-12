@@ -18,3 +18,5 @@ For a new installation, extract the installable ZIP into Geeklog’s layout dire
 ## Known limitations
 
 Browser-local draft recovery may still be offered after a successful save. Forum 2.9.6 has a separate Preview defect observed under both Denim and Eclipse; it is not fixed by this theme release.
+
+Theme Studio restores the backed-up files and settings remain intact, but files added by a newer version can remain after a rollback. For an exact rollback, keep a separate copy of the old Eclipse directory and restore it as a complete directory, rather than copying its files on top of the newer version.
