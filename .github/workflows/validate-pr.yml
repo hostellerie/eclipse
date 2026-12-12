@@ -3,13 +3,14 @@ name: Validate Eclipse pull request
 on:
   push:
     branches:
-      - develop-1.5.1
+      - develop-1.5.2
     paths:
       - 'eclipse/**'
       - '!eclipse/MANIFEST.json'
       - 'quality/**'
       - '.github/workflows/validate-pr.yml'
       - '.github/workflows/build-dist.yml'
+      - '.github/workflows/publish-release.yml'
       - 'RELEASE-NOTES.md'
       - 'README.md'
   workflow_dispatch:
@@ -87,9 +88,15 @@ jobs:
           path: css-metrics.json
           if-no-files-found: error
 
-      - name: Rebuild integrity manifest
+      - name: Verify committed source manifest
+        run: python3 ./quality/verify-installable-release.py
+
+      - name: Confirm canonical PowerShell manifest matches Git
         shell: pwsh
-        run: ./quality/build-eclipse-manifest.ps1 -ThemePath ./eclipse
+        run: |
+          ./quality/build-eclipse-manifest.ps1 -ThemePath ./eclipse
+          git diff --exit-code -- eclipse/MANIFEST.json
+          exit $LASTEXITCODE
 
       - name: Validate Eclipse release contracts
         shell: pwsh
@@ -102,7 +109,7 @@ jobs:
           python3 ./quality/prepare-eclipse-package.py
           version=$(awk -F '"' '/^version = / { print $2; exit }' eclipse/theme.ini)
           test -n "$version"
-          test "$version" = '1.5.1'
+          test "$version" = '1.5.2'
           test -d .package-stage/eclipse
           test ! -e .package-stage/eclipse/QA-CHECKLIST.md
           test ! -e .package-stage/eclipse/COMPATIBILITY.md

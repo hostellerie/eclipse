@@ -4,6 +4,18 @@ This roadmap is the maintained direction for the Eclipse Geeklog theme.
 
 It is repository-level development documentation and is intentionally kept outside the installable `eclipse/` theme tree.
 
+## 1.5.2 — Release preparation
+
+The functional candidate is frozen. Eclipse 1.5.2 packages the accepted 1.5.1 development work under a new version because v1.5.1 was already released on November 30, 2026. Preserve `develop-1.5.1`, the historical tag and its published ZIP. No runtime feature changes are planned for 1.5.2.
+
+### 1.6.0 follow-up
+
+- Remove duplicated Forum CSS registrations without breaking shared blocks, legacy routes or cascade order.
+- Use the Eclipse language fallback without requesting a missing translation file.
+- Align the HTML `lang` attribute with the actual interface language on RTL pages.
+
+Native resource manager work belongs to [Geeklog 2.2.4 #1344](https://github.com/Geeklog-Core/geeklog/issues/1344), not this Eclipse release.
+
 ## 0.7 — consolidation
 
 - Maintain native Eclipse simple and advanced story-editor templates with automated Geeklog-token comparison.
