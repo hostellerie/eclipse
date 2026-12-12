@@ -7,13 +7,13 @@ Eclipse 1.5.2 is a maintenance release for the Eclipse theme. It retains Denim a
 - Refines advanced editor handling, including explicit TinyMCE integration. Restoring a new article draft now preserves its non-empty identifier (SID) after a title change.
 - Honors site-specific favicon and Apple touch icon overrides on the home page, with fallbacks when no override is available.
 - Limits Theme Studio, administration and Forum resources to the routes that use them, while preserving versioned asset URLs. Forum discussion pages load jQuery before UIkit.
-- Verifies the installed package against a SHA-256 manifest. The stable release uses the same ZIP that passed the release checks instead of rebuilding it after tagging.
+- The stable release workflow publishes the exact ZIP that passed the release checks, with its matching SHA-256 checksum.
 
 JSON import/export, settings history, local ZIP updates and theme backup/restore were already available in 1.5.1. Eclipse still relies on Denim.
 
 ## Update
 
-Back up your theme and settings. Verify the SHA-256 of `eclipse-1.5.2.zip` against the accompanying checksum, then select the ZIP in Theme Studio → Updates. Check the site after updating and keep the backup until the update is confirmed.
+For a new installation, extract the installable ZIP into Geeklog’s layout directory and select Eclipse. Do not use GitHub’s automatically generated source archives. Back up your theme and settings before upgrading. Verify the SHA-256 of `eclipse-1.5.2.zip` against the accompanying checksum, then select the ZIP in Theme Studio → Updates. Check the site after updating and keep the backup until the update is confirmed.
 
 ## Known limitations
 
