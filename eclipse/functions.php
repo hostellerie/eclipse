@@ -318,6 +318,13 @@ function theme_css_eclipse()
 
 function theme_js_libs_eclipse()
 {
+    // Geeklog keeps the first jQuery registration. Reserve the header on
+    // Forum routes before tooltips can register it in the footer and leave
+    // the Forum's header UIkit without its dependency.
+    if (eclipse_is_forum_request()) {
+        return array(array('library' => 'jquery', 'footer' => false));
+    }
+
     return array();
 }
 

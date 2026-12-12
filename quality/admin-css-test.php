@@ -65,7 +65,7 @@ echo "Eclipse administration CSS and recovery access regression tests passed\n";
 // Exercise the actual resource registry and request-context helpers.
 foreach (array('eclipse_request_path', 'eclipse_is_admin_request', 'eclipse_admin_page',
     'eclipse_is_configuration_page', 'eclipse_is_story_editor', 'eclipse_is_staticpages_admin',
-    'eclipse_is_forum_request', 'theme_css_eclipse', 'theme_js_files_eclipse') as $helper) {
+    'eclipse_is_forum_request', 'theme_css_eclipse', 'theme_js_libs_eclipse', 'theme_js_files_eclipse') as $helper) {
     if (function_exists($helper)) continue;
     $start = strpos($source, 'function ' . $helper . '(');
     $end = strpos($source, "\nfunction ", $start + 1);
@@ -108,6 +108,8 @@ foreach (array('/blog/index.php' => false, '/blog/article.php' => false,
     foreach (array('eclipse-forum', 'eclipse-forum-semantic', 'eclipse-forum-editor', 'eclipse-forum-reports', 'eclipse-forum-footer') as $name) {
         adminCssAssert(count(array_keys($names, $name, true)) === ($full ? 1 : 0), 'Forum scope ' . $path . ' ' . $name);
     }
+    $expectedLibraries = $full ? array(array('library' => 'jquery', 'footer' => false)) : array();
+    adminCssAssert(theme_js_libs_eclipse() === $expectedLibraries, 'reserve header jQuery before Forum UIkit only on Forum routes: ' . $path);
     adminCssAssert(array_column(forum_css_eclipse(), 'name') === ($full ? array('uikit') : array()), 'Forum bridge must not duplicate theme CSS');
 }
 $plugins = file_get_contents(dirname(__DIR__) . '/eclipse/css/plugins.css');
