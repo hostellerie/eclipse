@@ -38,4 +38,15 @@ icon_assert(eclipse_site_icons($b)['favicon'] === 'https://two.example/images/fa
 $header = file_get_contents(dirname(__DIR__) . '/eclipse/header.thtml');
 icon_assert(substr_count($header, 'rel="icon"') === 4 && substr_count($header, 'rel="apple-touch-icon"') === 2, 'mutually exclusive template branches');
 icon_assert(strpos($header, "htmlspecialchars(\$eclipseIcons['favicon']") !== false && strpos($header, "htmlspecialchars(\$eclipseIcons['apple']") !== false, 'custom URLs escaped');
+// Both page entry points must emit the same icon block (not just resolve fixture files).
+function icon_template_block($name) {
+    $text = file_get_contents(dirname(__DIR__) . '/eclipse/' . $name);
+    $start = strpos($text, 'require_once rtrim($_CONF[\'path_layout\']');
+    icon_assert($start !== false, $name . ' must use the site icon resolver');
+    $end = strpos($text, '<link rel="start contents"', $start);
+    icon_assert($end !== false, $name . ' must render its icon block before the site link');
+    return substr($text, $start, $end - $start);
+}
+icon_assert(icon_template_block('index.thtml') === icon_template_block('header.thtml'), 'page and header icon markup must stay in sync');
+
 echo "PASS: site icon priority, paths, dimensions and isolation" . PHP_EOL;
