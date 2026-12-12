@@ -52,16 +52,16 @@ $allowedLegacyFailures = @(
     'Studio preview viewport styles are incomplete.'
 )
 
-# Eclipse 1.5.1 deliberately enables both sidebars (admin recovery / classic navigation).
+# Eclipse 1.5.1/1.5.2 deliberately enable both sidebars (admin recovery / classic navigation).
 # Supersede the old JS budget with the bounded current release budget below.
 $versionIni = Get-Content -Raw -LiteralPath (Join-Path $theme 'theme.ini')
-$is151 = $versionIni -match '(?m)^version\s*=\s*"1\.5\.1"'
-if ($is151) {
+$uses151Contracts = $versionIni -match '(?m)^version\s*=\s*"1\.5\.[12]"'
+if ($uses151Contracts) {
     $allowedLegacyFailures += 'Default left sidebar must remain disabled.'
     $allowedLegacyFailures += 'Eclipse JavaScript budget exceeded:'
     $config151 = Get-Content -Raw -LiteralPath (Join-Path $theme 'themeconfig.php')
     if ($config151 -notmatch "'show_left_sidebar'\s*=>\s*true") {
-        Fail 'Eclipse 1.5.1 default left sidebar must be enabled.'
+        Fail 'Eclipse 1.5.1/1.5.2 default left sidebar must be enabled.'
     }
 }
 
@@ -161,7 +161,7 @@ $themeBytes = (Get-ChildItem -LiteralPath $theme -Recurse -File | Measure-Object
 # (82,809 bytes), rather than applying the obsolete 1.3 threshold.
 $publicCssBudget = 90000
 $themeBudget = 1000000
-if ($is151) {
+if ($uses151Contracts) {
     # Measured 1.5.1 baseline: CSS 96,220; theme ~1,044,000; theme.js 80,935 bytes.
     $publicCssBudget = 100000
     $themeBudget = 1100000
@@ -171,7 +171,7 @@ if ($is151) {
     $adminBytes = (Get-Item -LiteralPath (Join-Path $theme 'js/admin.js')).Length
     if (($javascriptBytes + $studioBytes + $adminBytes) -gt 113000) { Fail 'Combined theme, Studio and admin JavaScript exceeds 113000 bytes.' }
     if ($javascriptBytes -gt 85000) {
-        Fail "Eclipse 1.5.1 JavaScript budget exceeded: $javascriptBytes bytes (maximum 85000)."
+        Fail "Eclipse 1.5.1/1.5.2 JavaScript budget exceeded: $javascriptBytes bytes (maximum 85000)."
     }
 }
 if ($publicCssBytes -gt $publicCssBudget) {
